@@ -5,6 +5,179 @@
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.project-placeholder {
+  display: grid;
+  min-height: 100%;
+  gap: 0.8rem;
+  padding: 1.15rem;
+  border: 1px solid #d5ddd3;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 10px 28px rgb(23 59 50 / 6%);
+}
+
+.project-placeholder h2 {
+  margin: 0;
+  font-family: inherit;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.project-image-placeholder {
+  display: grid;
+  min-height: 180px;
+  place-items: center;
+  border: 1px dashed #9aaa9b;
+  border-radius: 0.5rem;
+  color: #52665c;
+  background: #f3f5ef;
+}
+
+.project-field {
+  margin: 0;
+  padding-top: 0.55rem;
+  border-top: 1px solid #e3e8e1;
+}
+
+.project-field dt {
+  margin-bottom: 0.25rem;
+  color: #52665c;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.project-field dd {
+  margin: 0;
+  color: #344a40;
+}
+
+.citation-block {
+  margin: 0 0 1rem;
+  padding: 1.15rem;
+  border: 1px solid #d5ddd3;
+  border-radius: 0.65rem;
+  background: #fff;
+}
+
+.citation-block h3 {
+  margin: 0 0 0.65rem;
+  font-size: 1rem;
+}
+
+.citation-placeholder {
+  margin: 0;
+  padding: 0.7rem 0;
+  border-top: 1px solid #e3e8e1;
+  color: #52665c;
+}
+
+.welcome-dialog {
+  width: min(42rem, calc(100% - 2rem));
+  max-height: min(88vh, 52rem);
+  overflow: auto;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid #c8d2c8;
+  border-radius: 0.9rem;
+  color: #173b32;
+  background: #fff;
+  box-shadow: 0 24px 80px rgb(0 0 0 / 25%);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.welcome-dialog::backdrop {
+  background: rgb(12 30 24 / 68%);
+  backdrop-filter: blur(2px);
+}
+
+.welcome-dialog h2 {
+  margin: 0 0 0.8rem;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.6rem, 4vw, 2.25rem);
+  font-weight: 500;
+}
+
+.welcome-dialog p {
+  color: #344a40;
+  line-height: 1.65;
+}
+
+.welcome-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.dialog-eyebrow {
+  margin: 0;
+  color: #17684f !important;
+  font-size: 0.76rem;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.welcome-close {
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid #c8d2c8;
+  border-radius: 50%;
+  color: #173b32;
+  background: #fff;
+  font-size: 1.45rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.welcome-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin: 1rem 0;
+}
+
+.welcome-links a,
+.welcome-continue {
+  display: inline-flex;
+  min-height: 2.7rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid #17684f;
+  border-radius: 0.45rem;
+  color: #17684f;
+  background: #fff;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.welcome-continue {
+  color: #fff;
+  background: #17684f;
+}
+
+.welcome-links a:hover,
+.welcome-continue:hover {
+  color: #fff;
+  background: #0c4938;
+}
+
+.dialog-disclaimer {
+  margin: 1rem 0;
+  padding-left: 0.85rem;
+  border-left: 3px solid #8eaa76;
+  font-size: 0.9rem;
+}
+
 .content-page a {
   color: #17694c;
 }
@@ -13,11 +186,76 @@
   color: #0d4635;
 }
 
+.agency-brand {
+  display: flex;
+  min-height: 3.8rem;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.agency-logo-link {
+  display: inline-flex;
+  height: 3rem;
+  align-items: center;
+  padding: 0.2rem 0.45rem;
+  border-radius: 0.3rem;
+  background: #fff;
+}
+
+.agency-logo-link img {
+  display: block;
+  width: auto;
+  height: 2.45rem;
+}
+
+.agency-logo-link.forest-service-logo img {
+  height: 2.5rem;
+}
+
+.ngc-wordmark {
+  display: inline-flex;
+  max-width: 24rem;
+  align-items: center;
+  gap: 0.7rem;
+  color: #f6f7f1;
+  font-size: 0.82rem;
+  font-weight: 650;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.page-hero .ngc-wordmark {
+  color: #f6f7f1;
+}
+
+.page-hero .ngc-wordmark:hover {
+  color: #fff;
+}
+
+.ngc-wordmark:hover {
+  color: #fff;
+}
+
+.ngc-monogram {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 2px solid #c9d9b8;
+  border-radius: 50%;
+  color: #fff;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 0.88rem;
+  letter-spacing: 0.08em;
+}
+
 .site-nav {
   display: flex;
   flex-wrap: wrap;
   gap: 0.45rem;
-  margin-bottom: 2rem;
+  margin-bottom: 1.35rem;
 }
 
 .site-nav a {
@@ -38,7 +276,7 @@
 }
 
 .page-hero {
-  padding: clamp(2.5rem, 7vw, 5rem) max(1.25rem, calc((100% - 1120px) / 2));
+  padding: 1.5rem max(1.25rem, calc((100% - 1760px) / 2));
   color: #f6f7f1;
   background:
     radial-gradient(ellipse at 82% 18%, rgb(143 174 124 / 19%), transparent 34%),
@@ -73,7 +311,7 @@
 }
 
 .page-main {
-  width: min(1120px, calc(100% - 2.5rem));
+  width: min(1400px, calc(100% - 2.5rem));
   margin: 2.25rem auto 3.5rem;
 }
 
@@ -263,8 +501,19 @@
 
 @media (max-width: 760px) {
   .content-grid,
-  .highlight-card {
+  .highlight-card,
+  .project-grid {
     grid-template-columns: 1fr;
+  }
+
+  .agency-brand {
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .ngc-wordmark {
+    flex-basis: 100%;
+    max-width: none;
   }
 
   .species-photo {

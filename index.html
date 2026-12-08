@@ -70,15 +70,21 @@
       }
 
       .hero {
-        padding: clamp(2.5rem, 7vw, 5.5rem) max(1.25rem, calc((100% - 1120px) / 2));
+        padding: 1.5rem max(1.25rem, calc((100% - 1760px) / 2));
         color: #f6f7f1;
         background:
           radial-gradient(ellipse at 82% 18%, rgb(143 174 124 / 19%), transparent 34%),
           linear-gradient(125deg, #173b32, #245744 68%, #326b50);
       }
 
+      .hero h1 {
+        max-width: 900px;
+        margin-bottom: 0.6rem;
+        font-size: clamp(2rem, 4vw, 3.4rem);
+      }
+
       .eyebrow {
-        margin: 0 0 0.8rem;
+        margin: 0 0 0.45rem;
         color: #c9d9b8;
         font-size: 0.78rem;
         font-weight: 700;
@@ -104,15 +110,15 @@
 
       .intro {
         max-width: 670px;
-        margin-bottom: 1.6rem;
+        margin-bottom: 0;
         color: #e2e9df;
         font-size: clamp(1rem, 2vw, 1.18rem);
         line-height: 1.7;
       }
 
       main {
-        width: min(1120px, calc(100% - 2.5rem));
-        margin: 2rem auto 3.5rem;
+        width: min(1760px, calc(100% - 2rem));
+        margin: 1.2rem auto 2.5rem;
       }
 
       .map-heading {
@@ -155,27 +161,105 @@
 
       .map-layout {
         display: grid;
-        grid-template-columns: minmax(230px, 280px) minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr) minmax(310px, 360px);
         overflow: hidden;
         border: 1px solid #d5ddd3;
         border-radius: 0.75rem;
         background: #fff;
         box-shadow: 0 14px 36px rgb(23 59 50 / 9%);
+        transition: grid-template-columns 220ms ease;
       }
 
       .layer-panel {
+        display: flex;
+        flex-direction: column;
         min-width: 0;
-        max-height: min(68vh, 680px);
-        min-height: 560px;
-        overflow: auto;
-        border-right: 1px solid #e3e8e1;
+        max-height: min(78vh, 900px);
+        min-height: 620px;
+        overflow: hidden;
+        border-left: 1px solid #e3e8e1;
+      }
+
+      .layer-panel-head {
+        position: sticky;
+        top: 0;
+        z-index: 3;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        background: #fff;
       }
 
       .layer-panel h3 {
         margin: 0;
         padding: 1rem;
-        border-bottom: 1px solid #e3e8e1;
         font-size: 0.95rem;
+      }
+
+      .layer-toggle {
+        display: inline-flex;
+        width: 2.65rem;
+        height: 2.65rem;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: center;
+        margin-right: 0.6rem;
+        border: 1px solid #c8d2c8;
+        border-radius: 0.45rem;
+        color: #285440;
+        background: #fff;
+        cursor: pointer;
+      }
+
+      .layer-toggle:hover {
+        background: #f3f5ef;
+      }
+
+      .layer-toggle:focus-visible {
+        outline: 2px solid #17684f;
+        outline-offset: 2px;
+      }
+
+      .layer-toggle-chevron {
+        width: 0.65rem;
+        height: 0.65rem;
+        border-top: 2px solid currentColor;
+        border-right: 2px solid currentColor;
+        transform: rotate(45deg);
+      }
+
+      .map-layout.layers-collapsed {
+        grid-template-columns: minmax(0, 1fr) 3.25rem;
+      }
+
+      .map-layout.layers-collapsed .layer-panel {
+        overflow: hidden;
+      }
+
+      .map-layout.layers-collapsed .layer-panel-head {
+        justify-content: center;
+        height: 100%;
+      }
+
+      .map-layout.layers-collapsed .layer-panel h3,
+      .map-layout.layers-collapsed .layer-panel-content {
+        display: none;
+      }
+
+      .map-layout.layers-collapsed .layer-toggle {
+        margin: 0.5rem 0;
+      }
+
+      .map-layout.layers-collapsed .layer-toggle-chevron {
+        transform: rotate(225deg);
+      }
+
+      .layer-panel-content {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        border-top: 1px solid #e3e8e1;
       }
 
       #layer-list {
@@ -481,8 +565,8 @@
 
       #map-view {
         min-width: 0;
-        height: min(68vh, 680px);
-        min-height: 560px;
+        height: min(78vh, 900px);
+        min-height: 620px;
       }
 
       #map-view.leaflet-container {
@@ -560,19 +644,56 @@
         }
 
         .map-layout {
-          grid-template-columns: 1fr;
+          grid-template-columns: minmax(0, 1fr) minmax(280px, 320px);
         }
 
         .layer-panel {
-          max-height: 250px;
-          min-height: 0;
-          border-right: 0;
-          border-bottom: 1px solid #e3e8e1;
+          max-height: min(72vh, 760px);
+          min-height: 520px;
         }
 
         #map-view {
-          height: 62vh;
-          min-height: 420px;
+          height: min(72vh, 760px);
+          min-height: 520px;
+        }
+      }
+
+      @media (max-width: 760px) {
+        .map-layout,
+        .map-layout.layers-collapsed {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .layer-panel,
+        .map-layout.layers-collapsed .layer-panel {
+          order: 0;
+          max-height: 48vh;
+          min-height: 0;
+          border: 0;
+          border-bottom: 1px solid #e3e8e1;
+        }
+
+        .map-layout.layers-collapsed .layer-panel {
+          max-height: none;
+          height: 3.25rem;
+        }
+
+        .map-layout.layers-collapsed .layer-panel-head {
+          justify-content: flex-end;
+        }
+
+        .map-layout.layers-collapsed .layer-toggle {
+          margin-right: 0.3rem;
+        }
+
+        .layer-panel-content {
+          max-height: calc(48vh - 3.6rem);
+        }
+
+        #map-view {
+          order: 1;
+          height: 72vh;
+          min-height: 460px;
         }
       }
 
@@ -586,11 +707,25 @@
   <body>
     <a class="skip-link" href="#main">Skip to map and data</a>
     <header class="hero">
+      <div class="agency-brand" aria-label="USDA Forest Service and National Genomics Center">
+        <a class="agency-logo-link" href="https://www.usda.gov/" aria-label="USDA">
+          <img src="assets/images/branding/usda-logo.svg" alt="USDA">
+        </a>
+        <a class="agency-logo-link forest-service-logo" href="https://www.fs.usda.gov/" aria-label="U.S. Forest Service">
+          <img src="assets/images/branding/forest-service-logo.svg" alt="U.S. Forest Service">
+        </a>
+        <a class="ngc-wordmark" href="https://research.fs.usda.gov/rmrs/projects/ednatlas">
+          <span class="ngc-monogram" aria-hidden="true">NGC</span>
+          <span>National Genomics Center for Wildlife and Fish Conservation</span>
+        </a>
+      </div>
       <nav class="site-nav" aria-label="Main navigation">
         <a href="index.html" aria-current="page">Map</a>
         <a href="about.html">About</a>
-        <a href="contact.html">Contact</a>
+        <a href="project-highlights.html">Project highlights</a>
         <a href="species-highlights.html">Species highlights</a>
+        <a href="contact.html">Contact</a>
+        <a href="citations.html">Citations &amp; references</a>
       </nav>
       <p class="eyebrow">Aquatic environmental DNA · United States</p>
       <h1>Explore eDNA results across U.S. waters.</h1>
@@ -608,63 +743,78 @@
             <p>Samples stay at their map locations at wide views. At zoom level 12 and higher, only overlapping points fan apart; clicking a fanned group shows each sample separately. The map opens to the full extent of all sampling locations. Choosing a species zooms to its sample extent unless an area filter is active; either “All” area option returns to the full extent.</p>
           </div>
         </div>
-        <div class="map-layout">
-          <aside class="layer-panel" aria-label="Map layers">
-            <h3>Map layers</h3>
-            <p class="map-note">
-              Select a species once to show it in every available region.
-              Click a colored result point to view its sample details.
-              Overlapping samples fan apart at close zoom and open together.
-              Use the watershed and Forest Service filters to narrow results.
-            </p>
-            <label class="sr-only" for="layer-search">Search species and layers</label>
-            <input
-              id="layer-search"
-              class="layer-search"
-              type="search"
-              placeholder="Search species and layers"
-            >
-            <button id="clear-species" class="clear-selection" type="button">Clear species selections</button>
-            <div class="huc-filter">
-              <label for="huc-filter">Filter by HUC8 watershed</label>
-              <select id="huc-filter">
-                <option value="">All HUC8 watersheds</option>
-              </select>
-            </div>
-            <div class="huc-filter">
-              <label for="forest-filter">Filter by National Forest, Grassland, or Region</label>
-              <select id="forest-filter">
-                <option value="">All Forests, Grasslands, and Regions</option>
-              </select>
-              <p>Choose either a HUC8 watershed or a Forest Service unit/region at a time.</p>
-            </div>
-            <button id="clear-area" class="clear-selection" type="button" disabled>Clear area selections</button>
-            <label class="layer-option forest-boundary-option">
-              <input id="forest-boundaries" type="checkbox" checked>
-              <span>USFS forest and regional boundaries</span>
-            </label>
-            <div id="forest-status" class="map-note" role="status" aria-live="polite" hidden></div>
-            <button id="export-results" class="export-button" type="button" disabled>Export filtered results as CSV</button>
-            <div id="layer-list">
-              <fieldset class="layer-section">
-                <legend>Sampling locations</legend>
-                <label class="layer-option" data-layer-name="edna sampling location all western east great plains on grid off grid">
-                  <input id="sampling-locations" type="checkbox" checked>
-                  <span>eDNA sampling location</span>
-                </label>
-              </fieldset>
-              <fieldset class="layer-section">
-                <legend>Species results <span id="species-count"></span></legend>
-                <div id="species-list" class="species-options"></div>
-              </fieldset>
-            </div>
-          </aside>
+        <div class="map-layout" id="map-layout">
           <div
             id="map-view"
             class="map-frame"
             role="region"
             aria-label="Interactive map of eDNAtlas western, eastern, and Great Plains results"
           ></div>
+          <aside class="layer-panel" aria-label="Map layers">
+            <div class="layer-panel-head">
+              <h3 id="layer-panel-title">Map layers</h3>
+              <button
+                id="layer-toggle"
+                class="layer-toggle"
+                type="button"
+                aria-label="Hide map layers"
+                aria-controls="layer-panel-content"
+                aria-expanded="true"
+                title="Hide map layers"
+              >
+                <span class="layer-toggle-chevron" aria-hidden="true"></span>
+              </button>
+            </div>
+            <div class="layer-panel-content" id="layer-panel-content">
+              <p class="map-note">
+                Select a species once to show it in every available region.
+                Click a colored result point to view its sample details.
+                Overlapping samples fan apart at close zoom and open together.
+                Use the watershed and Forest Service filters to narrow results.
+              </p>
+              <label class="sr-only" for="layer-search">Search species and layers</label>
+              <input
+                id="layer-search"
+                class="layer-search"
+                type="search"
+                placeholder="Search species and layers"
+              >
+              <button id="clear-species" class="clear-selection" type="button">Clear species selections</button>
+              <div class="huc-filter">
+                <label for="huc-filter">Filter by HUC8 watershed</label>
+                <select id="huc-filter">
+                  <option value="">All HUC8 watersheds</option>
+                </select>
+              </div>
+              <div class="huc-filter">
+                <label for="forest-filter">Filter by National Forest, Grassland, or Region</label>
+                <select id="forest-filter">
+                  <option value="">All Forests, Grasslands, and Regions</option>
+                </select>
+                <p>Choose either a HUC8 watershed or a Forest Service unit/region at a time.</p>
+              </div>
+              <button id="clear-area" class="clear-selection" type="button" disabled>Clear area selections</button>
+              <label class="layer-option forest-boundary-option">
+                <input id="forest-boundaries" type="checkbox" checked>
+                <span>USFS forest and regional boundaries</span>
+              </label>
+              <div id="forest-status" class="map-note" role="status" aria-live="polite" hidden></div>
+              <button id="export-results" class="export-button" type="button" disabled>Export filtered results as CSV</button>
+              <div id="layer-list">
+                <fieldset class="layer-section">
+                  <legend>Sampling locations</legend>
+                  <label class="layer-option" data-layer-name="edna sampling location all western east great plains on grid off grid">
+                    <input id="sampling-locations" type="checkbox" checked>
+                    <span>eDNA sampling location</span>
+                  </label>
+                </fieldset>
+                <fieldset class="layer-section">
+                  <legend>Species results <span id="species-count"></span></legend>
+                  <div id="species-list" class="species-options"></div>
+                </fieldset>
+              </div>
+            </div>
+          </aside>
         </div>
         <section id="forest-legend" class="results-legend" aria-live="polite" hidden>
           <h3 id="forest-legend-title">Selected area</h3>
@@ -734,7 +884,47 @@
       </section>
     </main>
 
+    <dialog id="welcome-dialog" class="welcome-dialog" aria-labelledby="welcome-title" aria-describedby="welcome-description">
+      <div class="welcome-dialog-header">
+        <p class="dialog-eyebrow">USDA Forest Service · Aquatic eDNAtlas</p>
+        <form method="dialog">
+          <button class="welcome-close" type="submit" aria-label="Close welcome message">×</button>
+        </form>
+      </div>
+      <h2 id="welcome-title">Explore aquatic eDNA results</h2>
+      <p id="welcome-description">
+        This interactive map brings together shared western, eastern, and Great
+        Plains eDNAtlas sample results. Choose species and sampling layers in
+        the Map layers panel, filter by watershed or Forest Service area, and
+        select a point to inspect sample details.
+      </p>
+      <p>
+        <strong>Before using results for management decisions:</strong> download
+        and review the source data, metadata, sampling design, and limitations.
+        A detection or non-detection alone is not a complete assessment of
+        species presence or absence.
+      </p>
+      <div class="welcome-links">
+        <a href="https://doi.org/10.2737/RDS-2018-0010" target="_blank" rel="noopener noreferrer">
+          Download source data and metadata
+        </a>
+        <a href="mailto:NGC@usda.gov">Questions? Contact NGC@usda.gov</a>
+      </div>
+      <p class="dialog-disclaimer">
+        This is an independent visualization of public Forest Service data,
+        not an official Forest Service map or data release.
+      </p>
+      <form method="dialog">
+        <button class="welcome-continue" type="submit" autofocus>Explore the map</button>
+      </form>
+    </dialog>
+
     <footer>
+      <p>
+        <a href="citations.html">Citations and references</a> ·
+        <a href="project-highlights.html">Project highlights</a> ·
+        <a href="contact.html">Contact</a>
+      </p>
       <p>
         Data sources: USDA Forest Service, Rocky Mountain Research Station,
         National Genomics Center for Wildlife and Fish Conservation; USFS
@@ -794,6 +984,8 @@
         "10": "Alaska"
       };
       const map = L.map("map-view").fitBounds([[24, -126], [50, -66]]);
+      const mapLayout = document.getElementById("map-layout");
+      const layerToggle = document.getElementById("layer-toggle");
       const areaShadePane = map.createPane("areaShadePane");
       areaShadePane.style.zIndex = "410";
       const areaBoundaryPane = map.createPane("areaBoundaryPane");
@@ -814,6 +1006,20 @@
       const forestLegendTitle = document.getElementById("forest-legend-title");
       const forestSummary = document.getElementById("forest-summary");
       const forestStatus = document.getElementById("forest-status");
+      const welcomeDialog = document.getElementById("welcome-dialog");
+      if (welcomeDialog && typeof welcomeDialog.showModal === "function") {
+        welcomeDialog.showModal();
+      }
+
+      layerToggle.addEventListener("click", function () {
+        const collapsed = mapLayout.classList.toggle("layers-collapsed");
+        layerToggle.setAttribute("aria-expanded", String(!collapsed));
+        layerToggle.setAttribute("aria-label", collapsed ? "Show map layers" : "Hide map layers");
+        layerToggle.title = collapsed ? "Show map layers" : "Hide map layers";
+        window.setTimeout(function () {
+          map.invalidateSize({ pan: false });
+        }, 240);
+      });
       const serviceStates = [];
       const speciesByCode = new Map();
       const selectedSpecies = new Set();

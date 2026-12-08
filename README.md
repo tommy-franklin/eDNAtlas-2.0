@@ -5,6 +5,11 @@ western and East/Great Plains results. The site is a static GitHub Pages app:
 it queries the public ArcGIS services in the visitor's browser rather than
 bundling a local copy of the results.
 
+The map uses a wide, right-hand Map layers panel that can be collapsed to
+expand the map. A welcome dialog explains basic use, links to source downloads,
+and cautions users to review raw data and metadata before making management
+decisions.
+
 ## What the map includes
 
 - One **eDNA sampling location** layer for on-grid and off-grid sampling
@@ -49,20 +54,26 @@ bundling a local copy of the results.
 
 ## Site pages
 
-The shared navigation links the map to three supporting pages:
+The shared navigation links the map to supporting pages in this order:
 
 - `about.html` explains the eDNAtlas, NGC's role, sampling workflow, and
-  interpretation limits.
-- `contact.html` lists the NGC contact information requested for this site.
+  interpretation limits, with an editable funding-support placeholder.
+- `project-highlights.html` provides three project cards with editable
+  placeholders for titles, partners, species, images, and resources.
 - `species-highlights.html` presents Bull Trout, Brook Trout, and Pacific
   Lamprey, selected by their result-record totals in the combined
   services on December 8, 2026. Totals are assay records rather than unique
   sampling locations. Each species has its own live map of detected (`Y`),
   not detected (`N`), and in-progress (`IP`) results, loaded by
   `species-highlights.js`.
+- `contact.html` lists NGC contact information.
+- `citations.html` provides eDNA/NGC and Science You Can Use (SYCU) reference
+  sections, including an editable placeholder.
 
 Species photos are locally stored under `assets/images/species/`; the page
 credits USFWS photographers and links to the public-domain image records.
+USDA and Forest Service logo assets are stored under
+`assets/images/branding/`, alongside a National Genomics Center wordmark.
 
 ## Data sources and citation
 

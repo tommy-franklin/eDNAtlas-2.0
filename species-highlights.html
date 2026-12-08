@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#173b32">
+    <meta
+      name="description"
+      content="Explore eDNAtlas results for Bull Trout, Brook Trout, and Pacific Lamprey with species-specific maps and conservation context."
+    >
+    <title>Species Highlights | Aquatic eDNAtlas Results Map</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="pages.css">
+  </head>
+  <body class="content-page">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="page-hero">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="index.html">Map</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="species-highlights.html" aria-current="page">Species highlights</a>
+      </nav>
+      <p class="page-eyebrow">Species · sampling · conservation</p>
+      <h1>Species highlights</h1>
+      <p class="page-intro">
+        The three species with the most eDNA result records in the combined
+        2024 Western and East/Great Plains services, with maps of reported
+        sample results and links to conservation and research sources.
+      </p>
+    </header>
+
+    <main id="main" class="page-main">
+      <section class="page-section" aria-labelledby="selection-title">
+        <h2 id="selection-title">How these species were selected</h2>
+        <p>
+          The ranking counts records carrying a result status
+          (<code>Y</code>, <code>N</code>, or <code>IP</code>) across the
+          combined Forest Service Western and East/Great Plains 2024 result
+          services. It counts species-by-sample analyses, not unique sampling
+          locations, and is a snapshot queried on December 8, 2026; the live
+          services may change. A larger total means more assay records are
+          available here, not that a species is more abundant or better
+          protected.
+        </p>
+      </section>
+
+      <section class="page-section highlight-grid" aria-label="Featured species">
+        <article class="highlight-card">
+          <div>
+            <img
+              class="species-photo"
+              src="assets/images/species/bull-trout.jpg"
+              alt="Bull trout and sockeye salmon in a stream"
+              loading="lazy"
+            >
+            <p class="image-credit">
+              Photo: USFWS/R. Tabor. Public domain.
+              <a href="https://commons.wikimedia.org/wiki/File:Bull_trout_and_sockeye_salmon.png">Image source and rights</a>.
+            </p>
+          </div>
+          <div class="highlight-copy">
+            <h2>Bull Trout <em>(Salvelinus confluentus)</em></h2>
+            <p class="analysis-count">11,473 result records · BULL</p>
+            <h3>Why it matters</h3>
+            <p>
+              Bull Trout rely on cold, clean, complex, connected habitat.
+              Habitat degradation, barriers to movement, and non-native
+              competitors can complicate recovery and monitoring across their
+              range.
+            </p>
+            <h3>How eDNA helps</h3>
+            <p>
+              Water samples let survey teams test for Bull Trout DNA at many
+              stream locations, including remote headwaters. A detection can
+              guide follow-up surveys and help describe occurrence patterns;
+              it is not a fish count, and a non-detection does not establish
+              absence.
+            </p>
+            <p>
+              <a href="https://www.fws.gov/species/bull-trout-salvelinus-confluentus">
+                U.S. Fish and Wildlife Service species profile
+              </a>
+              · Research: Isaak et al. (2015),
+              <a href="https://doi.org/10.1111/gcb.12879">
+                The cold-water climate shield
+              </a>
+              (Rocky Mountain Research Station salmonid habitat research).
+            </p>
+          </div>
+          <div class="species-map-panel">
+            <h3>Bull Trout eDNAtlas sample results</h3>
+            <div class="species-map" id="map-bull-trout" data-species="BULL" role="region" aria-label="Map of Bull Trout eDNA results"></div>
+            <p class="species-map-status" id="status-bull-trout" role="status" aria-live="polite">Loading Bull Trout results…</p>
+            <p class="map-legend" aria-label="Map legend">
+              <span class="legend-key"><span class="legend-swatch" style="background:#1677d2"></span>Detected (Y)</span>
+              <span class="legend-key"><span class="legend-swatch" style="background:#263238"></span>Not detected (N)</span>
+              <span class="legend-key"><span class="legend-swatch" style="background:#e68613"></span>In progress (IP)</span>
+            </p>
+          </div>
+        </article>
+
+        <article class="highlight-card">
+          <div>
+            <img
+              class="species-photo"
+              src="assets/images/species/brook-trout.jpg"
+              alt="Brook trout from Seneca Creek, West Virginia"
+              loading="lazy"
+            >
+            <p class="image-credit">
+              Photo: Ryan Hagerty/USFWS. Public domain.
+              <a href="https://commons.wikimedia.org/wiki/File:Brook_trout_Seneca_Creek_West_Virginia.png">Image source and rights</a>.
+            </p>
+          </div>
+          <div class="highlight-copy">
+            <h2>Brook Trout <em>(Salvelinus fontinalis)</em></h2>
+            <p class="analysis-count">5,934 result records · BRKT</p>
+            <h3>Why it matters</h3>
+            <p>
+              Brook Trout are native in eastern North America and have also
+              been introduced into waters outside their native range. In some
+              western waters, introduced Brook Trout can compete or hybridize
+              with native trout, so knowing where they occur can inform local
+              management.
+            </p>
+            <h3>How eDNA helps</h3>
+            <p>
+              Species-specific eDNA assays can survey many watersheds without
+              relying on a capture at every site. Mapping detections and
+              non-detections helps managers focus field verification and
+              monitoring; the result describes the sample, not the size of a
+              Brook Trout population.
+            </p>
+            <p>
+              <a href="https://nas.er.usgs.gov/queries/factsheet.aspx?SpeciesID=939">
+                USGS Nonindigenous Aquatic Species fact sheet
+              </a>
+              · Research: Carim et al. (2016),
+              <a href="https://doi.org/10.2737/RMRS-GTR-355">
+                A protocol for collecting environmental DNA samples from streams
+              </a>
+              (Rocky Mountain Research Station).
+            </p>
+          </div>
+          <div class="species-map-panel">
+            <h3>Brook Trout eDNAtlas sample results</h3>
+            <div class="species-map" id="map-brook-trout" data-species="BRKT" role="region" aria-label="Map of Brook Trout eDNA results"></div>
+            <p class="species-map-status" id="status-brook-trout" role="status" aria-live="polite">Loading Brook Trout results…</p>
+            <p class="map-legend" aria-label="Map legend">
+              <span class="legend-key"><span class="legend-swatch" style="background:#1677d2"></span>Detected (Y)</span>
+              <span class="legend-key"><span class="legend-swatch" style="background:#263238"></span>Not detected (N)</span>
+              <span class="legend-key"><span class="legend-swatch" style="background:#e68613"></span>In progress (IP)</span>
+            </p>
+          </div>
+        </article>
+
+        <article class="highlight-card">
+          <div>
+            <img
+              class="species-photo"
+              src="assets/images/species/pacific-lamprey.jpg"
+              alt="Pacific lamprey photographed by the U.S. Fish and Wildlife Service"
+              loading="lazy"
+            >
+            <p class="image-credit">
+              Photo: Matthew Patterson/USFWS. Public domain.
+              <a href="https://commons.wikimedia.org/wiki/File:Entosphenus_tridentatus_FWS_20917.jpg">Image source and rights</a>.
+            </p>
+          </div>
+          <div class="highlight-copy">
+            <h2>Pacific Lamprey <em>(Entosphenus tridentatus)</em></h2>
+            <p class="analysis-count">3,188 result records · PALA</p>
+            <h3>Why it matters</h3>
+            <p>
+              Pacific Lamprey migrate between the ocean and freshwater and
+              depend on connected rivers through multiple life stages. They
+              are ecologically important, and many Indigenous communities
+              have longstanding cultural relationships with the species.
+              Restoration efforts include helping lamprey recolonize parts of
+              their historical range.
+            </p>
+            <h3>How eDNA helps</h3>
+            <p>
+              eDNA samples can help survey long river systems and identify
+              reaches where Pacific Lamprey DNA is detected, supporting
+              monitoring and decisions about where to investigate further.
+              The assay result does not identify life stage or quantify the
+              number of lampreys.
+            </p>
+            <p>
+              <a href="https://www.fws.gov/species/pacific-lamprey-entosphenus-tridentatus">
+                U.S. Fish and Wildlife Service species profile
+              </a>
+              · Research: Young et al. (2018),
+              <a href="https://doi.org/10.2737/RDS-2018-0010">
+                Species occurrence data from the aquatic eDNAtlas database
+              </a>
+              (Forest Service Research Data Archive; includes NGC and RMRS authors).
+            </p>
+          </div>
+          <div class="species-map-panel">
+            <h3>Pacific Lamprey eDNAtlas sample results</h3>
+            <div class="species-map" id="map-pacific-lamprey" data-species="PALA" role="region" aria-label="Map of Pacific Lamprey eDNA results"></div>
+            <p class="species-map-status" id="status-pacific-lamprey" role="status" aria-live="polite">Loading Pacific Lamprey results…</p>
+            <p class="map-legend" aria-label="Map legend">
+              <span class="legend-key"><span class="legend-swatch" style="background:#1677d2"></span>Detected (Y)</span>
+              <span class="legend-key"><span class="legend-swatch" style="background:#263238"></span>Not detected (N)</span>
+              <span class="legend-key"><span class="legend-swatch" style="background:#e68613"></span>In progress (IP)</span>
+            </p>
+          </div>
+        </article>
+      </section>
+
+      <footer class="site-footer">
+        Explore all shared taxa and area filters on the
+        <a href="index.html">combined interactive map</a>. Data are served
+        live by the USDA Forest Service and may change.
+      </footer>
+    </main>
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script src="species-highlights.js"></script>
+  </body>
+</html>

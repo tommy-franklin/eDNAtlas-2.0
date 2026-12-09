@@ -59,16 +59,6 @@
         transform: translateY(0);
       }
 
-      .sr-only {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip: rect(0, 0, 0, 0);
-        white-space: nowrap;
-        clip-path: inset(50%);
-      }
-
       .hero {
         padding: 1.5rem max(1.25rem, calc((100% - 1760px) / 2));
         color: #f6f7f1;
@@ -264,17 +254,6 @@
 
       #layer-list {
         padding: 0.4rem;
-      }
-
-      .layer-search {
-        display: block;
-        width: calc(100% - 1.5rem);
-        margin: 0.75rem;
-        padding: 0.65rem 0.7rem;
-        border: 1px solid #c8d2c8;
-        border-radius: 0.4rem;
-        color: #173b32;
-        font: inherit;
       }
 
       .layer-section {
@@ -493,7 +472,8 @@
       }
 
       .export-button {
-        margin-top: 0.85rem;
+        display: block;
+        margin: 0.85rem auto 0;
         padding: 0.55rem 0.8rem;
         border: 1px solid #17684f;
         border-radius: 0.4rem;
@@ -772,14 +752,6 @@
                 Overlapping samples fan apart at close zoom and open together.
                 Use the watershed and Forest Service filters to narrow results.
               </p>
-              <label class="sr-only" for="layer-search">Search species and layers</label>
-              <input
-                id="layer-search"
-                class="layer-search"
-                type="search"
-                placeholder="Search species and layers"
-              >
-              <button id="clear-species" class="clear-selection" type="button">Clear species selections</button>
               <div class="huc-filter">
                 <label for="huc-filter">Filter by HUC8 watershed</label>
                 <select id="huc-filter">
@@ -794,6 +766,7 @@
                 <p>Choose either a HUC8 watershed or a Forest Service unit/region at a time.</p>
               </div>
               <button id="clear-area" class="clear-selection" type="button" disabled>Clear area selections</button>
+              <button id="clear-species" class="clear-selection" type="button">Clear species selections</button>
               <label class="layer-option forest-boundary-option">
                 <input id="forest-boundaries" type="checkbox" checked>
                 <span>USFS forest and regional boundaries</span>
@@ -803,7 +776,7 @@
               <div id="layer-list">
                 <fieldset class="layer-section">
                   <legend>Sampling locations</legend>
-                  <label class="layer-option" data-layer-name="edna sampling location all western east great plains on grid off grid">
+                  <label class="layer-option">
                     <input id="sampling-locations" type="checkbox" checked>
                     <span>eDNA sampling location</span>
                   </label>
@@ -993,7 +966,6 @@
       const sampleCanvasPane = map.createPane("sampleCanvasPane");
       sampleCanvasPane.style.zIndex = "450";
       const status = document.getElementById("map-status");
-      const search = document.getElementById("layer-search");
       const hucFilter = document.getElementById("huc-filter");
       const forestFilter = document.getElementById("forest-filter");
       const clearAreaButton = document.getElementById("clear-area");
@@ -1240,8 +1212,6 @@
           members.forEach(function (record) {
             const label = document.createElement("label");
             label.className = "layer-option species-option";
-            label.dataset.layerName = (record.name + " " + record.code).toLowerCase();
-
             const checkbox = document.createElement("input");
             checkbox.type = "checkbox";
             checkbox.value = record.code;
@@ -2576,16 +2546,6 @@
           updateForestLegend();
         }
       }
-
-      search.addEventListener("input", function () {
-        const query = search.value.trim().toLowerCase();
-        document.querySelectorAll("#layer-list .layer-option").forEach(function (option) {
-          option.hidden = !option.dataset.layerName.includes(query);
-        });
-        document.querySelectorAll(".taxon-group").forEach(function (group) {
-          group.hidden = !group.querySelector(".species-option:not([hidden])");
-        });
-      });
 
       hucFilter.addEventListener("change", selectHuc);
       forestFilter.addEventListener("change", selectForestOrRegion);

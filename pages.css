@@ -213,27 +213,34 @@
   height: 2.5rem;
 }
 
-.ngc-wordmark {
+.ngc-logo-link {
   display: inline-flex;
   align-items: center;
-  padding: 0.2rem 0.35rem;
-  border-radius: 0.3rem;
-  background: #fff;
   text-decoration: none;
 }
 
-.ngc-wordmark img {
+.ngc-logo-link img {
   display: block;
   width: auto;
-  height: 5rem;
+  height: 2.5rem;
 }
 
-.page-hero .ngc-wordmark {
+.ngc-name {
+  max-width: 20rem;
+  flex: 1 1 14rem;
+  color: #f6f7f1;
+  font-size: 0.88rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.agency-brand-footer {
+  margin: 1rem 0 0;
+  padding-top: 0.5rem;
+}
+
+.agency-brand-footer .ngc-name {
   color: #173b32;
-}
-
-.page-hero .ngc-wordmark:hover {
-  color: #0d4635;
 }
 
 .site-nav {

@@ -1032,7 +1032,7 @@
       ];
       const markerCanvas = document.createElement("canvas");
       markerCanvas.setAttribute("aria-hidden", "true");
-      markerCanvas.style.cssText = "position:absolute;inset:0;pointer-events:none;";
+      markerCanvas.style.cssText = "position:absolute;pointer-events:none;";
       sampleCanvasPane.appendChild(markerCanvas);
       const markerContext = markerCanvas.getContext("2d");
       let baseFeatures = [];
@@ -2179,6 +2179,9 @@
         drawScheduled = false;
         const size = map.getSize();
         const ratio = window.devicePixelRatio || 1;
+        const canvasOrigin = map.containerPointToLayerPoint([0, 0]);
+        markerCanvas.style.left = canvasOrigin.x + "px";
+        markerCanvas.style.top = canvasOrigin.y + "px";
         markerCanvas.width = Math.round(size.x * ratio);
         markerCanvas.height = Math.round(size.y * ratio);
         markerCanvas.style.width = size.x + "px";

@@ -1037,6 +1037,7 @@
       const markerContext = markerCanvas.getContext("2d");
       let baseFeatures = [];
       let allBaseFeatures = null;
+      let partialBaseFeatures = [];
       let resultFeatures = [];
       let visibleMarkers = [];
       let refreshController = null;
@@ -1290,7 +1291,7 @@
         return "hsl(" + hue + ", 72%, " + lightness + "%)";
       }
 
-      async function queryLayerFeatures(state, layerId, where, outFields, signal, geometry) {
+      async function queryLayerFeatures(state, layerId, where, outFields, signal, geometry, onPage) {
         const countParameters = new URLSearchParams({
           f: "json",
           where: where,
@@ -1320,11 +1321,12 @@
         }
 
         const pageSize = 2000;
+        const pageConcurrency = 6;
         const pageCount = Math.ceil((countData.count || 0) / pageSize);
         const features = [];
-        for (let batchStart = 0; batchStart < pageCount; batchStart += 4) {
+        for (let batchStart = 0; batchStart < pageCount; batchStart += pageConcurrency) {
           const batch = [];
-          for (let pageIndex = batchStart; pageIndex < Math.min(batchStart + 4, pageCount); pageIndex += 1) {
+          for (let pageIndex = batchStart; pageIndex < Math.min(batchStart + pageConcurrency, pageCount); pageIndex += 1) {
             const parameters = new URLSearchParams({
               f: "geojson",
               where: where,
@@ -1355,7 +1357,13 @@
               if (data.error) {
                 throw new Error(state.service.title + ": " + data.error.message);
               }
-              return data.features || [];
+              const page = data.features || [];
+              if (onPage && page.length) {
+                onPage(page.map(function (feature) {
+                  return { feature: feature, service: state.service, layerId: layerId };
+                }));
+              }
+              return page;
             }));
           }
           const pages = await Promise.all(batch);
@@ -2403,6 +2411,7 @@
         const samplingLocations = document.getElementById("sampling-locations").checked;
         const baseRequests = [];
         const resultRequests = [];
+        const partialBaseKeys = new Set(partialBaseFeatures.map(recordSampleKey));
         const baseFieldNames = [
           "OBJECTID", "HUC8", "HUC8_Name", "ID_Tag", "eDNA_ID",
           "Field_Latitude", "Field_Longitude", "Date_Collected", "Agency", "Sampled", "InResults"
@@ -2414,7 +2423,31 @@
               const baseFields = baseFieldNames.filter(function (field) {
                 return layer.fields.has(field);
               }).join(",");
-              baseRequests.push(queryLayerFeatures(state, layer.id, "1=1", baseFields, signal));
+              baseRequests.push(queryLayerFeatures(
+                state,
+                layer.id,
+                "1=1",
+                baseFields,
+                signal,
+                null,
+                function (records) {
+                  if (sequence !== refreshSequence || signal.aborted) {
+                    return;
+                  }
+                  records.forEach(function (record) {
+                    const key = recordSampleKey(record);
+                    if (!partialBaseKeys.has(key)) {
+                      partialBaseKeys.add(key);
+                      partialBaseFeatures.push(record);
+                    }
+                  });
+                  baseFeatures = samplingLocations ? partialBaseFeatures : [];
+                  status.textContent = "Loading sample locations… "
+                    + partialBaseFeatures.length.toLocaleString()
+                    + " loaded so far.";
+                  scheduleCanvasDraw();
+                }
+              ));
             }
             const codes = areaSpecies.map(function (species) {
               return species.code;
@@ -2472,15 +2505,13 @@
         updateForestLegend();
 
         try {
-          const [basePages, resultPages] = await Promise.all([
-            Promise.all(baseRequests),
-            Promise.all(resultRequests)
-          ]);
+          const resultPages = await Promise.all(resultRequests);
+          await Promise.all(baseRequests);
           if (sequence !== refreshSequence) {
             return;
           }
           if (allBaseFeatures === null) {
-            allBaseFeatures = basePages.flat();
+            allBaseFeatures = partialBaseFeatures.slice();
           }
           baseFeatures = samplingLocations ? allBaseFeatures : [];
           const mergedResults = new Map();
@@ -2866,12 +2897,7 @@
       });
 
       map.on("move zoomend resize", scheduleCanvasDraw);
-      const initializationTasks = services.map(loadService).concat([
-        loadForestOptions(),
-        loadRegionOptions(),
-        loadHuc4Names()
-      ]);
-      Promise.allSettled(initializationTasks).then(function (results) {
+      Promise.allSettled(services.map(loadService)).then(function (results) {
         const failures = results
           .filter(function (result) {
             return result.status === "rejected";
@@ -2891,24 +2917,33 @@
 
         if (failures.length) {
           console.error("Unable to load eDNAtlas data services:", failures);
-          const mapFailures = failures.filter(function (message) {
-            return message.includes("results");
-          });
-          const filterFailures = failures.filter(function (message) {
-            return !message.includes("results");
-          });
-          if (filterFailures.length) {
-            forestStatus.hidden = false;
-            forestStatus.dataset.state = "error";
-            forestStatus.textContent = "Some watershed or forest filters could not be loaded: " + filterFailures.join("; ");
-          }
-          if (mapFailures.length) {
-            status.dataset.state = "error";
-            status.textContent = "Some data layers could not be loaded: " + mapFailures.join("; ");
-          }
+          status.dataset.state = "error";
+          status.textContent = "Some eDNAtlas data layers could not be loaded: " + failures.join("; ");
         }
 
-        refreshMapFeatures();
+        if (serviceStates.length) {
+          refreshMapFeatures();
+        }
+      });
+
+      Promise.allSettled([
+        loadForestOptions(),
+        loadRegionOptions(),
+        loadHuc4Names()
+      ]).then(function (results) {
+        const failures = results
+          .filter(function (result) {
+            return result.status === "rejected";
+          })
+          .map(function (result) {
+            return result.reason.message;
+          });
+        if (failures.length) {
+          console.error("Unable to load watershed or forest filter data:", failures);
+          forestStatus.hidden = false;
+          forestStatus.dataset.state = "error";
+          forestStatus.textContent = "Some watershed or forest filters could not be loaded: " + failures.join("; ");
+        }
       });
     </script>
   </body>

@@ -1032,7 +1032,9 @@
       ];
       const markerCanvas = document.createElement("canvas");
       markerCanvas.setAttribute("aria-hidden", "true");
+      markerCanvas.classList.add("leaflet-zoom-animated");
       markerCanvas.style.cssText = "position:absolute;pointer-events:none;";
+      markerCanvas.style.transformOrigin = "0 0";
       sampleCanvasPane.appendChild(markerCanvas);
       const markerContext = markerCanvas.getContext("2d");
       let baseFeatures = [];
@@ -2397,6 +2399,18 @@
         }
       }
 
+      function animateMarkerCanvas(event) {
+        const scale = map.getZoomScale(event.zoom);
+        const center = map.latLngToContainerPoint(event.center);
+        const size = map.getSize();
+        const offsetX = size.x / 2 - center.x * scale;
+        const offsetY = size.y / 2 - center.y * scale;
+        markerCanvas.style.transform = "translate3d("
+          + offsetX + "px, "
+          + offsetY + "px, 0) scale("
+          + scale + ")";
+      }
+
       async function refreshMapFeatures(zoomToSpecies) {
         if (refreshController) {
           refreshController.abort();
@@ -2899,7 +2913,12 @@
         });
       });
 
-      map.on("moveend zoomend resize", scheduleCanvasDraw);
+      map.on("moveend resize", scheduleCanvasDraw);
+      map.on("zoomanim", animateMarkerCanvas);
+      map.on("zoomend", function () {
+        markerCanvas.style.transform = "";
+        scheduleCanvasDraw();
+      });
       Promise.allSettled(services.map(loadService)).then(function (results) {
         const failures = results
           .filter(function (result) {

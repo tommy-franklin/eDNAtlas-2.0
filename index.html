@@ -2899,7 +2899,7 @@
         });
       });
 
-      map.on("move zoomend resize", scheduleCanvasDraw);
+      map.on("moveend zoomend resize", scheduleCanvasDraw);
       Promise.allSettled(services.map(loadService)).then(function (results) {
         const failures = results
           .filter(function (result) {

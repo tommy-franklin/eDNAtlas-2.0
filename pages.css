@@ -215,40 +215,25 @@
 
 .ngc-wordmark {
   display: inline-flex;
-  max-width: 24rem;
   align-items: center;
-  gap: 0.7rem;
-  color: #f6f7f1;
-  font-size: 0.82rem;
-  font-weight: 650;
-  line-height: 1.25;
+  padding: 0.2rem 0.35rem;
+  border-radius: 0.3rem;
+  background: #fff;
   text-decoration: none;
 }
 
+.ngc-wordmark img {
+  display: block;
+  width: auto;
+  height: 5rem;
+}
+
 .page-hero .ngc-wordmark {
-  color: #f6f7f1;
+  color: #173b32;
 }
 
 .page-hero .ngc-wordmark:hover {
-  color: #fff;
-}
-
-.ngc-wordmark:hover {
-  color: #fff;
-}
-
-.ngc-monogram {
-  display: grid;
-  width: 3rem;
-  height: 3rem;
-  flex: 0 0 auto;
-  place-items: center;
-  border: 2px solid #c9d9b8;
-  border-radius: 50%;
-  color: #fff;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 0.88rem;
-  letter-spacing: 0.08em;
+  color: #0d4635;
 }
 
 .site-nav {
@@ -509,11 +494,6 @@
   .agency-brand {
     flex-wrap: wrap;
     gap: 0.6rem;
-  }
-
-  .ngc-wordmark {
-    flex-basis: 100%;
-    max-width: none;
   }
 
   .species-photo {

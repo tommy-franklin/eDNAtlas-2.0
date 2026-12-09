@@ -213,6 +213,12 @@
   height: 2.5rem;
 }
 
+.agency-identity-group {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
 .ngc-logo-link {
   display: inline-flex;
   align-items: center;
@@ -228,10 +234,36 @@
 .ngc-name {
   max-width: 20rem;
   flex: 1 1 14rem;
+  color: #173b32;
+  font-size: 0.85rem;
+  line-height: 1.25;
+}
+
+.agency-name {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
   color: #f6f7f1;
-  font-size: 0.88rem;
-  font-weight: 650;
-  line-height: 1.3;
+  line-height: 1.15;
+}
+
+.agency-name strong {
+  font-size: 1.3rem;
+  font-weight: 750;
+}
+
+.agency-name span {
+  color: #e2e9df;
+  font-size: 0.87rem;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+}
+
+.agency-divider {
+  width: 1px;
+  height: 2.8rem;
+  flex: 0 0 1px;
+  background: rgb(226 233 223 / 55%);
 }
 
 .agency-brand-footer {
@@ -501,6 +533,14 @@
   .agency-brand {
     flex-wrap: wrap;
     gap: 0.6rem;
+  }
+
+  .agency-divider {
+    display: none;
+  }
+
+  .agency-identity-group {
+    flex-wrap: wrap;
   }
 
   .species-photo {

@@ -5,10 +5,11 @@ western and East/Great Plains results. The site is a static GitHub Pages app:
 it queries the public ArcGIS services in the visitor's browser rather than
 bundling a local copy of the results.
 
-The map uses a wide, right-hand Map layers panel that can be collapsed to
-expand the map. A welcome dialog explains basic use, links to source downloads,
-and cautions users to review raw data and metadata before making management
-decisions.
+Home uses a static screenshot, coverage summary, and linked education and
+species photo cards. It makes no map or assay requests. Explore Data uses Leaflet and Esri Leaflet with collapsible filters,
+area and species summaries, and a docked sample panel. The data disclaimer
+appears on first entry and remains available from the toolbar. Its acknowledgement
+is stored in the visitor's browser and is versioned in `explore.html`.
 
 ## What the map includes
 
@@ -21,8 +22,9 @@ decisions.
   records or results.
 - A searchable species list with each species listed once across both regions,
   grouped by taxa.
-- Clickable result points with sample metadata and other species assays
-  reported for the sample.
+- Selectable result points at every zoom. Desktop hover previews at zoom 10
+  or closer show reported assay codes. The sample panel shows metadata and
+  assays from the selected record.
 - Species result symbols and legends: a single-species detection (`Y`) is
   blue; not detected (`N`) is charcoal; in progress (`IP`) is amber. Multiple
   selected species use pie-chart symbols with a unique, vivid color for each
@@ -36,42 +38,58 @@ decisions.
     the watershed.
   - A selected Forest Service area limits HUC8 choices to watersheds with
     sampling locations in that area.
-  - The **Clear area selections** button clears either boundary filter and
-    restores the full map extent.
-  - Selecting an area zooms to it and summarizes unique sampling locations,
-    total eDNA analyses across species, and the number of species analyzed
-    there. Species with no assay results in the area are omitted. Click species
+  - **Clear area selections** clears either boundary filter. If species remain
+    selected, it fits their results. Otherwise it restores the full map extent.
+  - Selecting an area zooms to it and summarizes eDNA samples, analyses, and
+    species. The sample key is scoped to the service and uses the lab sample
+    identifier first. Distinct lab samples at the same site count separately. Species with no assay results in the area are omitted. Click species
     names in this summary to toggle them on the map while keeping the area
     filter active. Multiple species can be selected; clicking a selected name
     again deselects it. Selected species and sampling locations remain visible
     outside the boundary, with the area exterior lightly shaded; area summaries
     count only samples within it.
-  - Selecting either **All** geographic-filter option restores the full map
-    extent. Selecting a species zooms to its sample extent when no geographic
-    filter is active.
+  - Selecting species with no geographic filter fits the union of their
+    available assay result points.
 - CSV export for the currently filtered results. With a geographic filter
   active, the export includes all species results available in that area.
 
 ## Site pages
 
-The shared navigation links the map to supporting pages in this order:
+The shared navigation is Home, Explore Data, Species, Projects, Resources,
+About, and Contact. Contact is the final item and opens its own page.
+The citations and contact pages also remain linked from the footer.
 
+- `index.html` is Home. The map image opens Explore Data, **What is eDNA?**
+  opens About, and the Bull Trout and Candy Darter photo card opens Species.
+- `explore.html` hosts the interactive map and filtered CSV export.
+- `resources.html` links to the public source services, archive, interpretation
+  guidance, and citations.
 - `about.html` explains the eDNAtlas, NGC's role, sampling workflow, and
-  interpretation limits, with an editable funding-support placeholder.
-- `project-highlights.html` provides three project cards with editable
-  placeholders for titles, partners, species, images, and resources.
+  interpretation limits. Funding placeholders are retained in an inert template.
+- `project-highlights.html` displays a **Page under development** notice and
+  links to the published Aquatic eDNAtlas project, methods, and data. Draft
+  project cards are retained in an inert template.
 - `species-highlights.html` presents Bull Trout, Brook Trout, and Pacific
   Lamprey, selected by their result-record totals in the combined
   services on December 8, 2026. Totals are assay records rather than unique
   sampling locations. Each species has its own live map of detected (`Y`),
   not detected (`N`), and in-progress (`IP`) results, loaded by
-  `species-highlights.js`.
+  `species-highlights.js`. Species links open `explore.html?species=CODE`;
+  Explore Data validates the code against the loaded services.
 - `contact.html` lists NGC contact information.
 - `citations.html` provides eDNA/NGC and Science You Can Use (SYCU) reference
   sections, including an editable placeholder.
 
 Species photos are locally stored under `assets/images/species/`; the page
 credits USFWS photographers and links to the public-domain image records.
+The Home cards use public-domain photographs. The
+[Okanogan River eDNA sampling photo](https://www.fws.gov/media/collecting-edna-sample)
+by Ann Grote/USFWS is a replaceable placeholder at
+`assets/images/edna-field-sampling.webp`. The fish card pairs the existing
+[Bull Trout photo by R. Tabor/USFWS](https://commons.wikimedia.org/wiki/File:Bull_trout_and_sockeye_salmon.png)
+with [Ryan Hagerty's Candy Darter photo](https://www.fws.gov/media/candy-darter-3).
+If the placeholder changes, update its alt text and credit with the image.
+
 USDA and Forest Service logo assets are stored under
 `assets/images/branding/`, alongside a National Genomics Center wordmark.
 
@@ -95,6 +113,22 @@ the archive for data limitations and the full citation.
 The map depends on these external services and an internet connection; their
 availability and contents are maintained by the respective agencies.
 
+## Home coverage screenshot and statistics
+
+To replace the Home image, wait for the unfiltered Explore Data map to finish
+loading, hide the filters, and capture the map with its attribution. Export the
+crop as WebP at `assets/images/explore-map-screenshot.webp` and update its dimensions in
+`index.html`.
+
+The December 2026 snapshot uses the public West and East/Great Plains sample
+layers. It counts 33,472 distinct sample keys using the same service and ID
+fields as the explorer. Each sample–species pair contributes one completed
+analysis if it has a Detected or Not Detected result. There were 43,572 completed
+pairs and 7,872 additional in-progress pairs across 101 species codes. The
+National Forests & Grasslands figure of 74 was supplied for the project. To
+refresh the first three figures, run `python3 scripts/count-home-statistics.py`
+from the checkout and use the public counts it prints.
+
 ## Run locally
 
 From the repository directory, start a local static web server:
@@ -105,6 +139,26 @@ python3 -m http.server 8000
 
 Then open [http://localhost:8000](http://localhost:8000). Stop the server with
 Ctrl+C in the terminal.
+
+## Phase 6 verification
+
+The December 10, 2026 local verification compared this candidate with Phase 0
+commit `e2924c2`. The local map and its CSV both returned 33,472 unfiltered
+records. The downloaded CSV had the same nine columns and identical row
+contents as Phase 0, with a different row order. Controlled tests also
+matched the Phase 0 species- and watershed-filtered CSVs and verified that two
+lab samples from one site count separately. Source comparison confirmed that
+sample keys, result classifications, symbol definitions, geographic filter
+predicates, and CSV serialization matched the baseline.
+
+Browser checks covered all eight pages at 320, 768, and 1280 CSS pixels,
+including the fixed-height Explorer, filter and summary controls, keyboard
+focus return, disclaimer access, map point selection, and species deep links.
+Candy Darter returned 95 matching sample records. Havasu Canyon displayed
+7 samples, 8 analyses, and 8 species after the area query settled. Timing
+depends on the public services. Keyboard smoke checks do not constitute a
+formal Section 508 audit. The map still uses its original OpenStreetMap
+street basemap.
 
 ## Publish with GitHub Pages
 

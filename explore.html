@@ -1168,6 +1168,7 @@
       };
       const lower48Bounds = [[24, -125], [50, -66]];
       const map = L.map("map-view").fitBounds(lower48Bounds);
+      const openingZoom = map.getZoom();
       const mapLayout = document.getElementById("map-layout");
       const samplingLocations = document.getElementById("sampling-locations");
       const layerToggle = document.getElementById("layer-toggle");
@@ -2505,8 +2506,13 @@
         const size = map.getSize();
         const zoom = map.getZoom();
         const wideView = zoom < 6;
-        const samplingRadius = wideView ? 1.75 : 3.2;
-        const samplingOutline = wideView ? 0.25 : zoom < 9 ? 0.4 : 0.8;
+        const openingView = zoom === openingZoom;
+        const wideSamplingRadius = openingView ? 2.65 : 1.75;
+        const samplingRadius = wideView ? wideSamplingRadius : 3.2;
+        const wideSamplingOutline = openingView ? 0.15 : 0.25;
+        const samplingOutline = wideView ? wideSamplingOutline : zoom < 9 ? 0.4 : 0.8;
+        const closeSpeciesView = zoom >= 11;
+        const speciesOutlineColor = closeSpeciesView ? "#000" : zoom >= 8 ? "#eeeeee" : "#fff";
         const ratio = window.devicePixelRatio || 1;
         const canvasOrigin = map.containerPointToLayerPoint([0, 0]);
         markerCanvas.style.left = canvasOrigin.x + "px";
@@ -2593,7 +2599,7 @@
             markerContext.arc(x, y, marker.radius, 0, Math.PI * 2);
             markerContext.fillStyle = wideView ? "#58675f" : "#73847b";
             markerContext.fill();
-            markerContext.strokeStyle = wideView ? "rgba(255, 255, 255, 0.8)" : "#fff";
+            markerContext.strokeStyle = "#000";
             markerContext.lineWidth = samplingOutline;
             markerContext.stroke();
             return;
@@ -2611,10 +2617,25 @@
                 ? result.color
                 : result.value === "N" ? NOT_DETECTED_COLOR : IN_PROGRESS_COLOR;
               markerContext.fill();
-              markerContext.strokeStyle = "#fff";
-              markerContext.lineWidth = 0.8;
-              markerContext.stroke();
             });
+            const pieLineWidth = closeSpeciesView ? 0.8 : 0.35;
+            markerContext.beginPath();
+            marker.results.forEach(function (_, index) {
+              const angle = -Math.PI / 2 + index * sliceAngle;
+              markerContext.moveTo(x, y);
+              markerContext.lineTo(
+                x + marker.radius * Math.cos(angle),
+                y + marker.radius * Math.sin(angle)
+              );
+            });
+            markerContext.strokeStyle = "#eeeeee";
+            markerContext.lineWidth = pieLineWidth;
+            markerContext.stroke();
+
+            markerContext.beginPath();
+            markerContext.arc(x, y, marker.radius, 0, Math.PI * 2);
+            markerContext.strokeStyle = speciesOutlineColor;
+            markerContext.stroke();
             return;
           }
           const result = marker.results[0];
@@ -2624,8 +2645,8 @@
             ? result.color
             : result.value === "IP" ? IN_PROGRESS_COLOR : NOT_DETECTED_COLOR;
           markerContext.fill();
-          markerContext.strokeStyle = "#fff";
-          markerContext.lineWidth = 1;
+          markerContext.strokeStyle = speciesOutlineColor;
+          markerContext.lineWidth = closeSpeciesView ? 1 : 0.4;
           markerContext.stroke();
         }
 

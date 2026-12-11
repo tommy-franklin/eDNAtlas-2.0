@@ -3,10 +3,12 @@
 This temporary, map-only version opens at `index.html`. It includes the map,
 filters, sample details, and CSV export. The other page buttons are disabled.
 
-Filters and layers open by default. The toolbar shows four totals: eDNA samples,
-species analyses, species, and National Forests & Grasslands. On a first visit,
-the Partner preview Data Disclaimer opens automatically. Choose **Continue to
-Map** to dismiss it. The **Data Disclaimer** button opens it again.
+Filters and layers open by default on desktop and start collapsed when the map
+uses its narrow layout (1,050 pixels wide or less). Use the arrow tab to toggle
+the panel. The toolbar shows four totals: eDNA samples, species analyses,
+species, and National Forests & Grasslands. On a first visit, the Partner preview
+Data Disclaimer opens automatically. Choose **Continue to Map** to dismiss it.
+The **Data Disclaimer** button opens it again.
 
 ## Local preview
 

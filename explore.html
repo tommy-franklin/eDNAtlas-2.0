@@ -59,6 +59,71 @@
         min-height: 0;
       }
 
+      .basemap-picker {
+        position: relative;
+        color: var(--site-ink);
+        font-size: 0.85rem;
+      }
+
+      .basemap-picker summary,
+      .basemap-options {
+        border: 1px solid var(--site-border);
+        border-radius: 0.45rem;
+        background: #fff;
+        box-shadow: 0 2px 8px rgb(23 59 50 / 18%);
+      }
+
+      .basemap-picker summary {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        min-height: 2.75rem;
+        padding: 0 0.65rem;
+        cursor: pointer;
+        font-weight: 650;
+        list-style: none;
+      }
+
+      .basemap-picker summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .basemap-picker[open] summary span {
+        transform: rotate(180deg);
+      }
+
+      .basemap-options {
+        position: absolute;
+        left: 0;
+        bottom: calc(100% + 0.35rem);
+        min-width: 9rem;
+        padding: 0.2rem;
+      }
+
+      .basemap-options button {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        min-height: 2.75rem;
+        padding: 0.25rem 0.55rem;
+        border: 0;
+        border-radius: 0.3rem;
+        background: #fff;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .basemap-options button:hover,
+      .basemap-options button[aria-pressed="true"] {
+        background: #edf4ee;
+      }
+
+      .basemap-options button[aria-pressed="true"]::after {
+        content: "✓";
+      }
+
       .map-note {
         margin-bottom: 0;
         color: #52665c;
@@ -746,7 +811,7 @@
 
     <main id="main">
         <div class="map-toolbar">
-          <button id="map-help" class="panel-button" type="button" aria-haspopup="dialog">Map help</button>
+          <button id="map-help" class="panel-button" type="button" aria-haspopup="dialog">Map Help</button>
           <button id="map-disclaimer" class="panel-button" type="button" aria-haspopup="dialog">Data Disclaimer</button>
           <p id="map-status" role="status" aria-live="polite">Loading western and East/Great Plains data services…</p>
           <button id="retry-results" class="panel-button" type="button" hidden>Retry loading data</button>
@@ -817,6 +882,14 @@
               role="region"
               aria-label="Interactive map of eDNAtlas western, eastern, and Great Plains results"
             ></div>
+            <details class="basemap-picker" id="basemap-picker" hidden>
+              <summary>Basemap <span aria-hidden="true">▴</span></summary>
+              <div class="basemap-options" role="group" aria-label="Basemap choices">
+                <button type="button" data-basemap="standard" aria-pressed="false">Standard</button>
+                <button type="button" data-basemap="topographic" aria-pressed="true">Topographic</button>
+                <button type="button" data-basemap="satellite" aria-pressed="false">Satellite</button>
+              </div>
+            </details>
             <div class="summary-dock" id="summary-dock" hidden>
               <button id="summary-toggle" class="summary-edge" type="button"
                 aria-label="Hide results summaries" aria-expanded="true" aria-controls="map-summaries"
@@ -990,6 +1063,7 @@
       };
       const map = L.map("map-view").fitBounds([[24, -126], [50, -66]]);
       const mapLayout = document.getElementById("map-layout");
+      const samplingLocations = document.getElementById("sampling-locations");
       const layerToggle = document.getElementById("layer-toggle");
       const summaryDock = document.getElementById("summary-dock");
       const summaryToggle = document.getElementById("summary-toggle");
@@ -1001,6 +1075,9 @@
       const sampleContent = document.getElementById("sample-content");
       const sampleAnnouncement = document.getElementById("sample-announcement");
       const narrowLayout = window.matchMedia("(max-width: 1050px)");
+      const countryShadePane = map.createPane("countryShadePane");
+      countryShadePane.style.zIndex = "250";
+      countryShadePane.style.pointerEvents = "none";
       const areaShadePane = map.createPane("areaShadePane");
       areaShadePane.style.zIndex = "410";
       const areaBoundaryPane = map.createPane("areaBoundaryPane");
@@ -1067,11 +1144,90 @@
       let fitFullExtentOnLoad = true;
       let lastSpeciesExtentKey = "";
 
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 18,
-        attribution: "&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap contributors</a>"
-      }).addTo(map);
+      const basemaps = {
+        standard: L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 18,
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
+        }),
+        topographic: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}", {
+          maxZoom: 18,
+          attribution: 'Tiles &copy; <a href="https://www.arcgis.com/home/item.html?id=6e850093c837475e8c23d905ac43b7d0">Esri</a>, HERE, Garmin, USGS, OpenStreetMap contributors, and the GIS User Community'
+        }),
+        satellite: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+          maxZoom: 18,
+          attribution: 'Tiles &copy; <a href="https://www.arcgis.com/home/item.html?id=50c23e4987a44de4ab163e1baeab4a46">Esri</a>, Maxar, Earthstar Geographics, and the GIS User Community'
+        })
+      };
+      let activeBasemap = basemaps.topographic.addTo(map);
       L.control.scale({ imperial: false }).addTo(map);
+
+      fetch("assets/maps/united-states.geojson")
+        .then(function (response) {
+          if (!response.ok) {
+            throw new Error("U.S. boundary request failed (" + response.status + ")");
+          }
+          return response.json();
+        })
+        .then(function (country) {
+          const latitudeLimit = 85.05112878;
+          const worldRing = [
+            [-900, -latitudeLimit], [900, -latitudeLimit],
+            [900, latitudeLimit], [-900, latitudeLimit], [-900, -latitudeLimit]
+          ];
+          // Match the wrapped copies of the basemap on either side of the dateline.
+          const boundaryRings = [-720, -360, 0, 360, 720].flatMap(function (offset) {
+            return country.geometry.coordinates.map(function (polygon) {
+              return polygon[0].map(function ([longitude, latitude]) {
+                return [longitude + offset, latitude];
+              });
+            });
+          });
+          L.geoJSON({
+            type: "Polygon",
+            coordinates: [worldRing, ...boundaryRings]
+          }, {
+            pane: "countryShadePane",
+            interactive: false,
+            style: { stroke: false, fillColor: "#50565a", fillOpacity: 0.26, fillRule: "evenodd" }
+          }).addTo(map);
+        })
+        .catch(function (error) {
+          console.warn("Unable to display the U.S. map shading:", error);
+        });
+
+      const basemapPicker = document.getElementById("basemap-picker");
+      const basemapSummary = basemapPicker.querySelector("summary");
+      const basemapButtons = basemapPicker.querySelectorAll("[data-basemap]");
+      const basemapControl = L.control({ position: "bottomleft" });
+      basemapControl.onAdd = function () {
+        basemapPicker.hidden = false;
+        L.DomEvent.disableClickPropagation(basemapPicker);
+        L.DomEvent.disableScrollPropagation(basemapPicker);
+        return basemapPicker;
+      };
+      basemapControl.addTo(map);
+      basemapButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+          const nextBasemap = basemaps[button.dataset.basemap];
+          if (nextBasemap !== activeBasemap) {
+            nextBasemap.addTo(map);
+            activeBasemap.remove();
+            activeBasemap = nextBasemap;
+            basemapButtons.forEach(function (option) {
+              option.setAttribute("aria-pressed", String(option === button));
+            });
+          }
+          basemapPicker.open = false;
+          basemapSummary.focus();
+        });
+      });
+      basemapPicker.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && basemapPicker.open) {
+          event.stopPropagation();
+          basemapPicker.open = false;
+          basemapSummary.focus();
+        }
+      });
       const forestBoundaryLayer = L.esri.dynamicMapLayer({
         url: forestService.url,
         layers: [forestService.layerId],
@@ -1152,6 +1308,17 @@
         };
       }
 
+      function formatSpeciesName(name) {
+        // These proper names occur within common names in the public map services.
+        return name.toLowerCase()
+          .replace(/\b(?:snake river|new zealand|rio grande|rocky mountain|north american|dolly varden|coeur d['’]alene|california|oregon|idaho|mexican|pacific|olympic|yellowstone|lahontan|arctic)\b/g, function (properName) {
+            return properName.replace(/(^|[ '’])([a-z])/g, function (_, prefix, letter) {
+              return prefix + letter.toUpperCase();
+            }).replace(/D(['’])Alene/, "d$1Alene");
+          })
+          .replace(/^./, function (first) { return first.toUpperCase(); });
+      }
+
       function getSpecies(layer, parent) {
         const candidates = [parent && parent.name, layer.name].filter(Boolean);
         let code = null;
@@ -1187,7 +1354,7 @@
             name = prefixMatch[1].trim();
           }
         }
-        return { code: code, name: name };
+        return { code: code, name: name === code ? code : formatSpeciesName(name) };
       }
 
       function speciesTaxon(record) {
@@ -2151,6 +2318,9 @@
       }
 
       function updateMapStatus() {
+        if (status.dataset.state === "loading") {
+          return;
+        }
         const selected = selectedSpeciesRecords();
         const visibleRecords = selected.length
           ? resultFeatures.filter(function (record) {
@@ -2161,15 +2331,17 @@
           : baseFeatures;
         const visibleCount = filteredRecords(visibleRecords).length;
         const areaFiltered = Boolean(hucFilter.value || activeArea);
-        status.hidden = false;
+        status.hidden = !selected.length && !areaFiltered;
         status.dataset.state = "";
+        if (status.hidden) {
+          status.textContent = "";
+          return;
+        }
         status.textContent = selected.length
           ? visibleCount.toLocaleString() + (areaFiltered
             ? " individual sample records with selected results in the area; outside-area records are not counted. Zoom in to separate overlapping samples."
             : " individual sample records with selected results shown; overlapping points fan apart at zoom level 12 or higher.")
-          : visibleCount.toLocaleString() + (areaFiltered
-            ? " sampling locations in the area; outside-area locations are not counted."
-            : " sampling locations shown; overlapping points fan apart at zoom level 12 or higher.");
+          : visibleCount.toLocaleString() + " sampling locations in the area; outside-area locations are not counted.";
       }
 
       function updateForestLegend() {
@@ -2223,6 +2395,10 @@
       function drawMarkerCanvas() {
         drawScheduled = false;
         const size = map.getSize();
+        const zoom = map.getZoom();
+        const wideView = zoom < 6;
+        const samplingRadius = wideView ? 1.75 : 3.2;
+        const samplingOutline = wideView ? 0.25 : zoom < 9 ? 0.4 : 0.8;
         const ratio = window.devicePixelRatio || 1;
         const canvasOrigin = map.containerPointToLayerPoint([0, 0]);
         markerCanvas.style.left = canvasOrigin.x + "px";
@@ -2266,14 +2442,17 @@
           const knownResults = results.filter(function (result) {
             return result.value;
           });
+          if (!samplingLocations.checked && !knownResults.length) {
+            return;
+          }
           const multiSpecies = knownResults.length > 1;
           const radius = knownResults.length
-            ? map.getZoom() < 5
+            ? zoom < 5
               ? (multiSpecies ? 3.8 : 3.4)
-              : map.getZoom() < 8
+              : zoom < 8
                 ? (multiSpecies ? 4.8 : 4.3)
                 : (multiSpecies ? 6 : 5)
-            : 3.2;
+            : samplingRadius;
           markers.push({
             x: point.x,
             y: point.y,
@@ -2284,7 +2463,7 @@
           });
         }
 
-        baseFeatures.forEach(function (record) {
+        (samplingLocations.checked ? baseFeatures : []).forEach(function (record) {
           const key = recordSampleKey(record);
           if (addedSamples.has(key)) {
             return;
@@ -2304,10 +2483,10 @@
           if (!marker.results.length) {
             markerContext.beginPath();
             markerContext.arc(x, y, marker.radius, 0, Math.PI * 2);
-            markerContext.fillStyle = "#73847b";
+            markerContext.fillStyle = wideView ? "#58675f" : "#73847b";
             markerContext.fill();
-            markerContext.strokeStyle = "#fff";
-            markerContext.lineWidth = 0.8;
+            markerContext.strokeStyle = wideView ? "rgba(255, 255, 255, 0.8)" : "#fff";
+            markerContext.lineWidth = samplingOutline;
             markerContext.stroke();
             return;
           }
@@ -2342,9 +2521,14 @@
           markerContext.stroke();
         }
 
-        if (map.getZoom() < 12) {
+        if (zoom < 12) {
+          const resultMarkers = [];
           markers.forEach(function (marker) {
-            drawSampleMarker(marker, marker.x, marker.y);
+            if (marker.results.length) {
+              resultMarkers.push(marker);
+            } else {
+              drawSampleMarker(marker, marker.x, marker.y);
+            }
             visibleMarkers.push({
               x: marker.x,
               y: marker.y,
@@ -2352,6 +2536,9 @@
               record: marker.record,
               records: [marker.record]
             });
+          });
+          resultMarkers.forEach(function (marker) {
+            drawSampleMarker(marker, marker.x, marker.y);
           });
           return;
         }
@@ -2489,11 +2676,23 @@
         const areaSpecies = areaFiltered
           ? Array.from(speciesByCode.values())
           : selected;
-        const samplingLocations = document.getElementById("sampling-locations").checked;
         const baseRequests = [];
         const resultRequests = [];
         retryResults.hidden = true;
         exportResults.disabled = true;
+        const showSampleProgress = function () {
+          status.textContent = "Loading eDNA sampling locations… "
+            + partialBaseFeatures.length.toLocaleString() + " loaded so far.";
+        };
+        status.hidden = false;
+        status.dataset.state = "loading";
+        if (allBaseFeatures === null) {
+          showSampleProgress();
+        } else {
+          status.textContent = areaFiltered
+            ? "Loading all species results in the selected area…"
+            : "Loading selected sample results…";
+        }
         const partialBaseKeys = new Set(partialBaseFeatures.map(recordSampleKey));
         const baseFieldNames = [
           "OBJECTID", "HUC8", "HUC8_Name", "ID_Tag", "eDNA_ID",
@@ -2524,10 +2723,8 @@
                       partialBaseFeatures.push(record);
                     }
                   });
-                  baseFeatures = samplingLocations ? partialBaseFeatures : [];
-                  status.textContent = "Loading sample locations… "
-                    + partialBaseFeatures.length.toLocaleString()
-                    + " loaded so far.";
+                  baseFeatures = partialBaseFeatures;
+                  showSampleProgress();
                   scheduleCanvasDraw();
                 }
               ));
@@ -2575,13 +2772,6 @@
           });
         });
 
-        status.hidden = false;
-        status.dataset.state = "";
-        status.textContent = areaFiltered
-          ? "Loading all species results in the selected area…"
-          : selected.length
-            ? "Loading selected sample results before positioning overlapping markers…"
-            : "Loading sample locations…";
         resultFeatures = [];
         drawMarkerCanvas();
         renderResultsLegend(resultFeatures, true);
@@ -2596,7 +2786,7 @@
           if (allBaseFeatures === null) {
             allBaseFeatures = partialBaseFeatures.slice();
           }
-          baseFeatures = samplingLocations ? allBaseFeatures : [];
+          baseFeatures = allBaseFeatures;
           const mergedResults = new Map();
           resultPages.flat().forEach(function (record) {
             const key = recordSampleKey(record);
@@ -2623,6 +2813,7 @@
             fitSelectedSpeciesExtent(selected, resultFeatures);
             lastSpeciesExtentKey = speciesExtentKey;
           }
+          status.dataset.state = "";
           updateFilteredView();
         } catch (error) {
           if (error.name === "AbortError" || sequence !== refreshSequence) {
@@ -2651,7 +2842,7 @@
         forestFilter.value = "";
         selectHuc();
       });
-      document.getElementById("sampling-locations").addEventListener("change", refreshMapFeatures);
+      samplingLocations.addEventListener("change", drawMarkerCanvas);
       document.getElementById("forest-boundaries").addEventListener("change", function (event) {
         if (event.target.checked) {
           forestBoundaryLayer.addTo(map);

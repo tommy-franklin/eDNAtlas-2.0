@@ -8,7 +8,7 @@
       name="description"
       content="Explore aquatic environmental DNA sampling results from the USDA Forest Service eDNAtlas."
     >
-    <title>Aquatic eDNAtlas Results Map</title>
+    <title>Explore the eDNAtlas</title>
     <link rel="stylesheet" href="pages.css">
     <link
       rel="stylesheet"
@@ -17,243 +17,287 @@
       crossorigin=""
     >
     <style>
-      :root {
-        color-scheme: light;
-        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        color: #173b32;
-        background: #f3f5ef;
-        font-synthesis: none;
-        text-rendering: optimizeLegibility;
-      }
-
       * {
         box-sizing: border-box;
       }
 
+      html,
       body {
-        margin: 0;
-        min-width: 320px;
+        height: 100%;
+        overflow: hidden;
       }
 
-      a {
-        color: #17684f;
-        text-underline-offset: 0.18em;
-      }
-
-      a:hover {
-        color: #0c4938;
-      }
-
-      .skip-link {
-        position: absolute;
-        top: 0.75rem;
-        left: 0.75rem;
-        z-index: 1;
-        padding: 0.7rem 1rem;
-        transform: translateY(-160%);
-        border-radius: 0.4rem;
-        background: #fff;
-      }
-
-      .skip-link:focus {
-        transform: translateY(0);
-      }
-
-      .hero {
-        padding: 1.5rem max(1.25rem, calc((100% - 1760px) / 2));
-        color: #f6f7f1;
-        background:
-          radial-gradient(ellipse at 82% 18%, rgb(143 174 124 / 19%), transparent 34%),
-          linear-gradient(125deg, #173b32, #245744 68%, #326b50);
-      }
-
-      .hero h1 {
-        max-width: 900px;
-        margin-bottom: 0.6rem;
-        font-size: clamp(2rem, 4vw, 3.4rem);
-      }
-
-      .eyebrow {
-        margin: 0 0 0.45rem;
-        color: #c9d9b8;
-        font-size: 0.78rem;
-        font-weight: 700;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-      }
-
-      h1,
-      h2,
-      p {
-        margin-top: 0;
-      }
-
-      h1 {
-        max-width: 760px;
-        margin-bottom: 1rem;
-        font-family: Georgia, "Times New Roman", serif;
-        font-size: clamp(2.5rem, 7vw, 5rem);
-        font-weight: 500;
-        letter-spacing: -0.045em;
-        line-height: 1.02;
-      }
-
-      .intro {
-        max-width: 670px;
-        margin-bottom: 0;
-        color: #e2e9df;
-        font-size: clamp(1rem, 2vw, 1.18rem);
-        line-height: 1.7;
-      }
-
-      main {
-        width: min(1760px, calc(100% - 2rem));
-        margin: 1.2rem auto 2.5rem;
-      }
-
-      .map-heading {
+      body {
         display: flex;
-        align-items: end;
-        justify-content: space-between;
-        gap: 1rem;
-        margin-bottom: 1rem;
+        flex-direction: column;
+        height: 100dvh;
       }
 
-      h2 {
-        margin-bottom: 0.3rem;
-        font-family: Georgia, "Times New Roman", serif;
-        font-size: clamp(1.55rem, 3vw, 2rem);
-        font-weight: 500;
+      .map-header {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+        align-items: center;
+        gap: 0.35rem 1.25rem;
+        padding: 0.5rem clamp(0.5rem, 2vw, 1.5rem);
       }
 
-      .map-heading p,
+      .map-header .agency-brand {
+        min-height: 0;
+        margin: 0;
+      }
+
+      .map-header .standalone-title {
+        margin: 0;
+        max-width: 42vw;
+        color: inherit;
+        font-family: var(--site-font);
+        font-size: clamp(1.2rem, 3.4vw, 2.6rem);
+        line-height: 1;
+        font-weight: 650;
+        letter-spacing: normal;
+        text-align: right;
+      }
+
+      .partner-preview-label {
+        margin: 0.35rem 0 0;
+        font-size: 0.78rem;
+        font-weight: 650;
+        line-height: 1.25;
+      }
+
+      .map-header .partner-preview-label {
+        color: #e2e9df;
+        text-align: right;
+      }
+
+      .welcome-dialog .partner-preview-label {
+        margin: 0 0 0.4rem;
+        color: var(--site-link);
+      }
+
+      .map-header .site-nav {
+        grid-column: 1 / -1;
+        margin: 0;
+      }
+
+      .map-header .site-nav button {
+        padding: 0.3rem 0.55rem;
+        border: 1px solid rgb(226 233 223 / 28%);
+        border-radius: 999px;
+        color: #d8e3db;
+        background: transparent;
+        font: inherit;
+        font-size: 0.82rem;
+        font-weight: 650;
+      }
+
+      #main {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-height: 0;
+      }
+
       .map-note {
         margin-bottom: 0;
         color: #52665c;
         line-height: 1.55;
       }
 
-      .map-card {
-        overflow: hidden;
-        border: 1px solid #d5ddd3;
-        border-radius: 0.75rem;
+      #map-layout [hidden] {
+        display: none !important;
+      }
+
+      .map-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 1rem;
+        padding: 0.65rem;
+        border-bottom: 1px solid var(--site-border);
         background: #fff;
-        box-shadow: 0 14px 36px rgb(23 59 50 / 9%);
       }
 
-      .map-frame {
-        display: block;
-        width: 100%;
-        height: min(68vh, 680px);
-        min-height: 560px;
-        border: 0;
+      .dataset-snapshot {
+        width: min(33rem, 45vw);
       }
 
-      .map-layout {
+      .dataset-values {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(310px, 360px);
-        overflow: hidden;
-        border: 1px solid #d5ddd3;
-        border-radius: 0.75rem;
-        background: #fff;
-        box-shadow: 0 14px 36px rgb(23 59 50 / 9%);
-        transition: grid-template-columns 220ms ease;
-      }
-
-      .layer-panel {
-        display: flex;
-        flex-direction: column;
-        min-width: 0;
-        max-height: min(78vh, 900px);
-        min-height: 620px;
-        overflow: hidden;
-        border-left: 1px solid #e3e8e1;
-      }
-
-      .layer-panel-head {
-        position: sticky;
-        top: 0;
-        z-index: 3;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.5rem;
-        background: #fff;
-      }
-
-      .layer-panel h3 {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.4rem;
         margin: 0;
-        padding: 1rem;
-        font-size: 0.95rem;
       }
 
-      .layer-toggle {
-        display: inline-flex;
-        width: 2.65rem;
-        height: 2.65rem;
-        flex: 0 0 auto;
-        align-items: center;
+      .dataset-values > div {
+        display: flex;
+        flex-direction: column-reverse;
         justify-content: center;
-        margin-right: 0.6rem;
-        border: 1px solid #c8d2c8;
+        text-align: center;
+      }
+
+      .dataset-values dt {
+        color: var(--site-muted);
+        font-size: 0.69rem;
+        line-height: 1.15;
+      }
+
+      .dataset-values dd {
+        margin: 0;
+        color: var(--site-ink);
+        font-size: 1rem;
+        font-weight: 750;
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+      }
+
+      @media (max-width: 740px) {
+        .dataset-snapshot {
+          flex-basis: 100%;
+          width: auto;
+        }
+      }
+
+      .panel-button {
+        min-height: 2.65rem;
+        padding: 0.45rem 0.7rem;
+        border: 1px solid var(--site-border);
         border-radius: 0.45rem;
-        color: #285440;
+        color: var(--site-ink);
         background: #fff;
+        font: inherit;
+        font-size: 0.85rem;
+        font-weight: 650;
         cursor: pointer;
       }
 
-      .layer-toggle:hover {
+      .panel-button:hover {
         background: #f3f5ef;
       }
 
-      .layer-toggle:focus-visible {
-        outline: 2px solid #17684f;
-        outline-offset: 2px;
+      .map-layout {
+        --filters-width: min(20vw, 18rem);
+        --sample-width: 0px;
+        position: relative;
+        isolation: isolate;
+        display: grid;
+        grid-template-columns: var(--filters-width) minmax(0, 1fr) var(--sample-width);
+        grid-template-areas: "filters map sample";
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+        background: #fff;
       }
 
-      .layer-toggle-chevron {
-        width: 0.65rem;
-        height: 0.65rem;
+      .filter-edge,
+      .summary-edge {
+        position: absolute;
+        z-index: 510;
+        top: 50%;
+        left: var(--filters-width);
+        display: grid;
+        width: 2rem;
+        height: 3.5rem;
+        align-content: center;
+        justify-items: center;
+        gap: 0.15rem;
+        padding: 0;
+        transform: translateY(-50%);
+        border: 1px solid var(--site-border);
+        border-left: 0;
+        border-radius: 0 0.7rem 0.7rem 0;
+        color: var(--site-ink);
+        background: #fff;
+        box-shadow: 0 3px 12px rgb(23 59 50 / 15%);
+        cursor: pointer;
+      }
+
+      .filter-edge:hover,
+      .summary-edge:hover {
+        background: #f3f5ef;
+      }
+
+      .filter-edge span,
+      .summary-edge span {
+        width: 0.5rem;
+        height: 0.5rem;
+        transform: rotate(225deg);
         border-top: 2px solid currentColor;
         border-right: 2px solid currentColor;
+      }
+
+      .layers-collapsed .filter-edge span,
+      .summary-dock:not(.summaries-collapsed) .summary-edge span {
         transform: rotate(45deg);
       }
 
       .map-layout.layers-collapsed {
-        grid-template-columns: minmax(0, 1fr) 3.25rem;
+        --filters-width: 0px;
       }
 
-      .map-layout.layers-collapsed .layer-panel {
-        overflow: hidden;
+      .map-layout.sample-open {
+        --sample-width: clamp(19rem, 27vw, 24rem);
       }
 
-      .map-layout.layers-collapsed .layer-panel-head {
-        justify-content: center;
-        height: 100%;
-      }
-
-      .map-layout.layers-collapsed .layer-panel h3,
-      .map-layout.layers-collapsed .layer-panel-content {
-        display: none;
-      }
-
-      .map-layout.layers-collapsed .layer-toggle {
-        margin: 0.5rem 0;
-      }
-
-      .map-layout.layers-collapsed .layer-toggle-chevron {
-        transform: rotate(225deg);
-      }
-
-      .layer-panel-content {
-        flex: 1;
+      .layer-panel,
+      .sample-panel {
+        min-width: 0;
         min-height: 0;
         overflow: auto;
-        border-top: 1px solid #e3e8e1;
+        overscroll-behavior: contain;
+        background: #fff;
       }
 
-      #layer-list {
-        padding: 0.4rem;
+      .layer-panel {
+        grid-area: filters;
+        border-right: 1px solid var(--site-border);
+      }
+
+      .sample-panel {
+        grid-area: sample;
+        border-left: 1px solid var(--site-border);
+      }
+
+      .panel-heading {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.6rem;
+        padding: 0.7rem 0.85rem;
+        border-bottom: 1px solid var(--site-border);
+        background: #fff;
+      }
+
+      .panel-heading h3 {
+        margin: 0;
+        font-size: 1rem;
+      }
+
+      .filter-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        padding: 0.65rem 0.75rem;
+      }
+
+      .filter-actions .clear-selection {
+        margin: 0;
+      }
+
+      .species-filter-status {
+        margin: 0.4rem 0 0;
+        color: var(--site-muted);
+        font-size: 0.8rem;
+      }
+
+      .filter-section > summary {
+        padding: 0.75rem;
+        border-bottom: 1px solid var(--site-border);
+        font-weight: 650;
+        cursor: pointer;
       }
 
       .layer-section {
@@ -277,7 +321,7 @@
       }
 
       .species-options {
-        max-height: 24rem;
+        max-height: 15rem;
         overflow: auto;
       }
 
@@ -376,13 +420,55 @@
         line-height: 1.4;
       }
 
-      .results-legend {
-        margin-top: 1rem;
-        padding: 1rem 1.15rem;
-        border: 1px solid #d5ddd3;
-        border-radius: 0.65rem;
+      .map-stage {
+        --summary-width: min(19rem, calc(100% - 5rem));
+      }
+
+      .summary-dock {
+        position: absolute;
+        z-index: 450;
+        top: 0;
+        right: 0;
+        width: var(--summary-width);
+        display: flex;
+        flex-direction: column;
+        max-height: 100%;
+      }
+
+      .summary-dock.summaries-collapsed {
+        top: 50%;
+        width: 0;
+      }
+
+      .summary-edge {
+        right: 100%;
+        left: auto;
+        border-right: 0;
+        border-left: 1px solid var(--site-border);
+        border-radius: 0.7rem 0 0 0.7rem;
+      }
+
+      .map-summaries {
+        min-height: 0;
+        overflow: auto;
+        overscroll-behavior: contain;
+        border-left: 1px solid var(--site-border);
+        border-bottom: 1px solid var(--site-border);
         background: #fff;
-        box-shadow: 0 8px 24px rgb(23 59 50 / 6%);
+        box-shadow: 0 4px 16px rgb(23 59 50 / 12%);
+      }
+
+      .map-stage.summaries-open .leaflet-bottom.leaflet-right {
+        right: var(--summary-width);
+        max-width: calc(100% - var(--summary-width));
+      }
+
+      .results-legend {
+        padding: 0.75rem 0.9rem;
+      }
+
+      .results-legend + .results-legend {
+        border-top: 1px solid var(--site-border);
       }
 
       .results-legend h3 {
@@ -399,7 +485,7 @@
 
       .species-summary {
         display: grid;
-        grid-template-columns: minmax(12rem, 1fr) repeat(4, minmax(6rem, auto));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         align-items: center;
         gap: 0.55rem 1rem;
         padding: 0.55rem 0;
@@ -407,17 +493,8 @@
         font-size: 0.84rem;
       }
 
-      @media (max-width: 640px) {
-        .species-summary {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-
-        .species-summary-name {
-          grid-column: 1 / -1;
-        }
-      }
-
       .species-summary-name {
+        grid-column: 1 / -1;
         font-weight: 700;
       }
 
@@ -448,7 +525,7 @@
         display: inline-flex;
         align-items: center;
         gap: 0.4rem;
-        white-space: nowrap;
+        overflow-wrap: anywhere;
       }
 
       .legend-swatch {
@@ -465,15 +542,27 @@
       }
 
       .forest-summary {
-        margin-top: 0.75rem;
-        padding-top: 0.65rem;
-        border-top: 1px solid #e3e8e1;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 0.35rem 0.7rem;
+        margin: 0;
         font-size: 0.86rem;
+      }
+
+      .forest-summary dd {
+        margin: 0;
+        text-align: right;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+
+      #results-legend #results-legend-note {
+        margin: 0.65rem 0 0;
       }
 
       .export-button {
         display: block;
-        margin: 0.85rem auto 0;
+        margin: 0;
         padding: 0.55rem 0.8rem;
         border: 1px solid #17684f;
         border-radius: 0.4rem;
@@ -485,33 +574,55 @@
         cursor: pointer;
       }
 
-      .export-button:hover {
+      .export-button:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+
+      .export-button:hover:enabled {
         background: #0c4938;
       }
 
-      .forest-boundary-option {
-        padding: 0 0.75rem 0.75rem;
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
       }
 
-      .sample-popup {
-        max-height: min(62vh, 430px);
-        overflow-y: auto;
+      .sample-content {
+        padding: 0.85rem;
+        overflow-wrap: anywhere;
         color: #243b31;
         font-family: inherit;
         line-height: 1.45;
       }
 
-      .sample-popup h3 {
-        margin: 0 0 0.25rem;
-        font-size: 1rem;
+      .sample-content label,
+      .sample-content select {
+        display: block;
+        max-width: 100%;
+        margin-bottom: 0.45rem;
+        font: inherit;
       }
 
-      .sample-popup h4 {
+      .sample-content select {
+        width: 100%;
+        padding: 0.45rem;
+        border: 1px solid var(--site-border);
+        border-radius: 0.35rem;
+        color: var(--site-ink);
+        background: #fff;
+      }
+
+      .sample-content h4 {
         margin: 0.8rem 0 0.35rem;
         font-size: 0.86rem;
       }
 
-      .sample-popup p {
+      .sample-content p {
         margin: 0.35rem 0;
       }
 
@@ -533,20 +644,49 @@
         overflow-wrap: anywhere;
       }
 
-      .species-results {
-        margin: 0;
-        padding-left: 1rem;
-        font-size: 0.8rem;
+      .sample-assays {
+        grid-template-columns: minmax(0, 1fr) minmax(6rem, max-content);
+        row-gap: 0.5rem;
       }
 
-      .popup-warning {
+      .sample-warning {
         color: #8d2b20;
       }
 
-      #map-view {
+      .map-stage {
+        position: relative;
+        grid-area: map;
         min-width: 0;
-        height: min(78vh, 900px);
-        min-height: 620px;
+        min-height: 0;
+      }
+
+      #map-view {
+        position: absolute;
+        z-index: 0;
+        inset: 0;
+      }
+
+      .leaflet-tooltip.sample-hover {
+        box-sizing: border-box;
+        width: max-content;
+        min-width: 0;
+        max-width: min(20rem, 75vw);
+        max-height: min(17rem, 45vh);
+        overflow: auto;
+        overscroll-behavior: contain;
+        padding: 0.55rem 0.7rem;
+        border-radius: 0.65rem;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+
+      .sample-hover strong,
+      .sample-hover code {
+        display: block;
+      }
+
+      .sample-hover strong {
+        margin-bottom: 0.2rem;
       }
 
       #map-view.leaflet-container {
@@ -561,9 +701,9 @@
 
       #map-status {
         margin: 0;
-        padding: 0.8rem 1rem;
+        flex: 1 1 14rem;
         color: #52665c;
-        font-size: 0.9rem;
+        font-size: 0.85rem;
       }
 
       #map-status[data-state="error"] {
@@ -574,119 +714,79 @@
         color: #8d2b20;
       }
 
-      .resources {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 1rem;
-        margin-top: 1.25rem;
-      }
-
-      .resource-card {
-        padding: 1.35rem;
-        border: 1px solid #d5ddd3;
-        border-radius: 0.65rem;
-        background: #fff;
-      }
-
-      .resource-card h2 {
-        font-family: inherit;
-        font-size: 1.05rem;
-        font-weight: 700;
-      }
-
-      .resource-card p {
-        margin-bottom: 0.75rem;
-        color: #52665c;
-        line-height: 1.55;
-      }
-
-      footer {
-        padding: 1.5rem max(1.25rem, calc((100% - 1120px) / 2));
-        border-top: 1px solid #d5ddd3;
-        color: #52665c;
-        font-size: 0.88rem;
-        line-height: 1.65;
-      }
-
-      footer p {
-        max-width: 1120px;
-        margin: 0 auto 0.7rem;
-      }
-
-      footer p:last-child {
-        margin-bottom: 0;
-      }
-
-      @media (max-width: 900px) {
-        .map-heading {
-          align-items: start;
-          flex-direction: column;
+      @media (max-width: 740px) {
+        .map-header .agency-name,
+        .map-header .agency-divider {
+          display: none;
         }
 
+        .map-header .agency-logo-link {
+          height: 2.25rem;
+        }
+
+        .map-header .agency-logo-link img {
+          height: 1.8rem;
+        }
+
+        #map-status {
+          order: 1;
+          flex-basis: 100%;
+        }
+      }
+
+      @media (max-width: 1050px) {
         .map-layout {
-          grid-template-columns: minmax(0, 1fr) minmax(280px, 320px);
+          --mobile-filter-width: min(19rem, calc(100% - 4rem));
         }
 
-        .layer-panel {
-          max-height: min(72vh, 760px);
-          min-height: 520px;
+        .filter-edge {
+          left: calc(var(--mobile-filter-width) + 0.6rem);
         }
 
-        #map-view {
-          height: min(72vh, 760px);
-          min-height: 520px;
+        .layers-collapsed .filter-edge {
+          left: 0;
         }
-      }
 
-      @media (max-width: 760px) {
         .map-layout,
-        .map-layout.layers-collapsed {
+        .map-layout.layers-collapsed,
+        .map-layout.sample-open {
+          grid-template-areas: "map";
           grid-template-columns: minmax(0, 1fr);
         }
 
         .layer-panel,
-        .map-layout.layers-collapsed .layer-panel {
-          order: 0;
-          max-height: 48vh;
-          min-height: 0;
-          border: 0;
-          border-bottom: 1px solid #e3e8e1;
+        .sample-panel {
+          position: absolute;
+          z-index: 500;
+          border: 1px solid var(--site-border);
+          border-radius: 0.65rem;
+          box-shadow: 0 6px 18px rgb(23 59 50 / 16%);
         }
 
-        .map-layout.layers-collapsed .layer-panel {
-          max-height: none;
-          height: 3.25rem;
+        .layer-panel {
+          top: 0.6rem;
+          left: 0.6rem;
+          bottom: 2.75rem;
+          width: var(--mobile-filter-width);
         }
 
-        .map-layout.layers-collapsed .layer-panel-head {
-          justify-content: flex-end;
+        .map-stage {
+          --summary-width: min(18rem, 70%);
         }
 
-        .map-layout.layers-collapsed .layer-toggle {
-          margin-right: 0.3rem;
-        }
-
-        .layer-panel-content {
-          max-height: calc(48vh - 3.6rem);
-        }
-
-        #map-view {
-          order: 1;
-          height: 72vh;
-          min-height: 460px;
+        .sample-panel {
+          right: 0.6rem;
+          bottom: 2.75rem;
+          left: 0.6rem;
+          max-height: 46%;
         }
       }
 
-      @media (max-width: 640px) {
-        .resources {
-          grid-template-columns: 1fr;
-        }
-      }
     </style>
   </head>
-  <body>
+  <body class="map-page">
     <a class="skip-link" href="#main">Skip to map and data</a>
-    <header class="hero">
+    <header class="site-header map-header">
       <div class="agency-brand" aria-label="USDA Forest Service and National Genomics Center">
         <div class="agency-identity-group" aria-label="USDA Forest Service">
           <a class="agency-logo-link" href="https://www.usda.gov/" aria-label="USDA">
@@ -711,59 +811,63 @@
           </div>
         </div>
       </div>
-      <nav class="site-nav" aria-label="Main navigation">
-        <a href="index.html" aria-current="page">Map</a>
-        <a href="about.html">About</a>
-        <a href="project-highlights.html">Project highlights</a>
-        <a href="species-highlights.html">Species highlights</a>
-        <a href="contact.html">Contact</a>
-        <a href="citations.html">Citations &amp; references</a>
+      <div>
+        <h1 class="standalone-title">Explore the eDNAtlas</h1>
+        <p class="partner-preview-label">Partner preview</p>
+      </div>
+      <nav class="site-nav" aria-label="Site pages unavailable in the temporary map">
+        <button type="button" disabled>Home</button>
+        <button type="button" disabled>Species</button>
+        <button type="button" disabled>Projects</button>
+        <button type="button" disabled>Resources</button>
+        <button type="button" disabled>About</button>
+        <button type="button" disabled>Contact</button>
       </nav>
-      <p class="eyebrow">Aquatic environmental DNA · United States</p>
-      <h1>Explore eDNA results across U.S. waters.</h1>
-      <p class="intro">
-        View western, eastern, and Great Plains results together in one map.
-        Choose species and sampling layers from the map's layer list.
-      </p>
     </header>
 
     <main id="main">
-      <section aria-labelledby="map-title">
-        <div class="map-heading">
-          <div>
-            <h2 id="map-title">Combined eDNAtlas results</h2>
-            <p>Samples stay at their map locations at wide views. At zoom level 12 and higher, only overlapping points fan apart; clicking a fanned group shows each sample separately. The map opens to the full extent of all sampling locations. Choosing a species zooms to its sample extent unless an area filter is active; either “All” area option returns to the full extent.</p>
+        <div class="map-toolbar">
+          <button id="map-help" class="panel-button" type="button" aria-haspopup="dialog">Map help</button>
+          <button id="map-disclaimer" class="panel-button" type="button" aria-haspopup="dialog">Data Disclaimer</button>
+          <div class="dataset-snapshot" id="dataset-totals-strip" role="group" aria-label="Dataset totals">
+            <dl class="dataset-values">
+              <div><dt>eDNA samples</dt><dd>33,472</dd></div>
+              <div><dt>Species analyses</dt><dd>43,572</dd></div>
+              <div><dt>Species</dt><dd>101</dd></div>
+              <div><dt>National Forests &amp; Grasslands</dt><dd>74</dd></div>
+            </dl>
           </div>
+          <p id="map-status" role="status" aria-live="polite">Loading western and East/Great Plains data services…</p>
+          <button id="retry-results" class="panel-button" type="button" hidden>Retry loading data</button>
+          <button id="export-results" class="export-button" type="button" aria-label="Export filtered results as CSV" disabled>Export CSV</button>
         </div>
         <div class="map-layout" id="map-layout">
-          <div
-            id="map-view"
-            class="map-frame"
-            role="region"
-            aria-label="Interactive map of eDNAtlas western, eastern, and Great Plains results"
-          ></div>
-          <aside class="layer-panel" aria-label="Map layers">
-            <div class="layer-panel-head">
-              <h3 id="layer-panel-title">Map layers</h3>
-              <button
-                id="layer-toggle"
-                class="layer-toggle"
-                type="button"
-                aria-label="Hide map layers"
-                aria-controls="layer-panel-content"
-                aria-expanded="true"
-                title="Hide map layers"
-              >
-                <span class="layer-toggle-chevron" aria-hidden="true"></span>
-              </button>
+          <button id="layer-toggle" class="filter-edge" type="button" aria-label="Hide filters"
+            title="Hide filters" aria-controls="layer-panel-content" aria-expanded="true">
+            <span aria-hidden="true"></span><span aria-hidden="true"></span>
+          </button>
+          <aside class="layer-panel" id="layer-panel-content" aria-labelledby="layer-panel-title">
+            <div class="panel-heading">
+              <h3 id="layer-panel-title">Filters and layers</h3>
+              <button id="reset-filters" class="panel-button" type="button">Reset filters</button>
             </div>
-            <div class="layer-panel-content" id="layer-panel-content">
-              <p class="map-note">
-                Select a species once to show it in every available region.
-                Click a colored result point to view its sample details.
-                Overlapping samples fan apart at close zoom and open together.
-                Use the watershed and Forest Service filters to narrow results.
-              </p>
+            <details class="filter-section" open>
+              <summary>Species</summary>
+              <div class="huc-filter">
+                <label for="species-search">Search by species name or code</label>
+                <input id="species-search" type="search" aria-controls="species-list">
+                <p id="species-filter-status" class="species-filter-status" role="status"></p>
+              </div>
+              <fieldset class="layer-section">
+                <legend>Species results <span id="species-count"></span></legend>
+                <div id="species-list" class="species-options"></div>
+              </fieldset>
+              <div class="filter-actions">
+                <button id="clear-species" class="clear-selection" type="button">Clear species selections</button>
+              </div>
+            </details>
+            <details class="filter-section" open>
+              <summary>Geographic area</summary>
               <div class="huc-filter">
                 <label for="huc-filter">Filter by HUC8 watershed</label>
                 <select id="huc-filter">
@@ -777,112 +881,93 @@
                 </select>
                 <p>Choose either a HUC8 watershed or a Forest Service unit/region at a time.</p>
               </div>
-              <button id="clear-area" class="clear-selection" type="button" disabled>Clear area selections</button>
-              <button id="clear-species" class="clear-selection" type="button">Clear species selections</button>
-              <label class="layer-option forest-boundary-option">
-                <input id="forest-boundaries" type="checkbox" checked>
-                <span>USFS forest and regional boundaries</span>
-              </label>
+              <div class="filter-actions">
+                <button id="clear-area" class="clear-selection" type="button" disabled>Clear area selections</button>
+              </div>
               <div id="forest-status" class="map-note" role="status" aria-live="polite" hidden></div>
-              <button id="export-results" class="export-button" type="button" disabled>Export filtered results as CSV</button>
-              <div id="layer-list">
-                <fieldset class="layer-section">
-                  <legend>Sampling locations</legend>
-                  <label class="layer-option">
-                    <input id="sampling-locations" type="checkbox" checked>
-                    <span>eDNA sampling location</span>
-                  </label>
-                </fieldset>
-                <fieldset class="layer-section">
-                  <legend>Species results <span id="species-count"></span></legend>
-                  <div id="species-list" class="species-options"></div>
-                </fieldset>
+            </details>
+            <details class="filter-section" open>
+              <summary>Map layers</summary>
+              <div class="layer-section">
+                <label class="layer-option">
+                  <input id="sampling-locations" type="checkbox" checked>
+                  <span>eDNA sampling location</span>
+                </label>
+                <label class="layer-option">
+                  <input id="forest-boundaries" type="checkbox" checked>
+                  <span>USFS forest and regional boundaries</span>
+                </label>
+              </div>
+            </details>
+          </aside>
+          <div class="map-stage">
+            <div
+              id="map-view"
+              role="region"
+              aria-label="Interactive map of eDNAtlas western, eastern, and Great Plains results"
+            ></div>
+            <div class="summary-dock" id="summary-dock" hidden>
+              <button id="summary-toggle" class="summary-edge" type="button"
+                aria-label="Hide results summaries" aria-expanded="true" aria-controls="map-summaries"
+                title="Hide results summaries">
+                <span aria-hidden="true"></span><span aria-hidden="true"></span>
+              </button>
+              <div class="map-summaries" id="map-summaries" role="region" aria-label="Map results summaries" tabindex="0">
+                <section id="forest-legend" class="results-legend" aria-live="polite" hidden>
+                  <h3 id="forest-legend-title">Selected area</h3>
+                  <dl id="forest-summary" class="forest-summary">
+                    <dt>eDNA samples</dt><dd id="area-sample-count"></dd>
+                    <dt>eDNA analyses</dt><dd id="area-analysis-count"></dd>
+                    <dt>Species</dt><dd id="area-species-count"></dd>
+                  </dl>
+                </section>
+                <section id="results-legend" class="results-legend" aria-live="polite" hidden>
+                  <h3 id="results-legend-title">Selected species results</h3>
+                  <div id="results-summary"></div>
+                  <p id="results-legend-note"></p>
+                </section>
               </div>
             </div>
+          </div>
+          <aside class="sample-panel" id="sample-panel" aria-labelledby="sample-panel-title" hidden>
+            <div class="panel-heading">
+              <h3 id="sample-panel-title" tabindex="-1">Sample details</h3>
+              <button id="close-sample" class="panel-button" type="button">Close<span class="visually-hidden"> sample details</span></button>
+            </div>
+            <p id="sample-announcement" class="visually-hidden" role="status"></p>
+            <div id="sample-content" class="sample-content"></div>
           </aside>
         </div>
-        <section id="forest-legend" class="results-legend" aria-live="polite" hidden>
-          <h3 id="forest-legend-title">Selected area</h3>
-          <div id="forest-summary" class="forest-summary"></div>
-        </section>
-        <section id="results-legend" class="results-legend" aria-live="polite" hidden>
-          <h3>Selected species results</h3>
-          <p id="results-legend-note"></p>
-          <div id="results-summary"></div>
-        </section>
-        <div class="map-card">
-          <p id="map-status" role="status" aria-live="polite">Loading western and East/Great Plains data services…</p>
-          <p class="map-note">
-            Sample results are queried from the USDA Forest Service and may take a moment to load.
-            <a href="https://apps.fs.usda.gov/fsgisx02/rest/services/rmrs/RMRSAWAE_Aquatic_eDNAtlas_West_Results/MapServer">Western service</a>
-            ·
-            <a href="https://apps.fs.usda.gov/fsgisx02/rest/services/rmrs/RMRSAWAE_Aquatic_eDNAtlas_East_Plains_Results/MapServer">East and Great Plains service</a>
-            ·
-            <a href="https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_ForestSystemBoundaries_01/MapServer">USFS administrative forest boundaries</a>
-            ·
-            <a href="https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer">USGS watershed boundaries</a>
-          </p>
-        </div>
-      </section>
-
-      <section class="resources" aria-label="Data and documentation">
-        <article class="resource-card">
-          <h2>Explore the western service</h2>
-          <p>
-            Browse the source map service and its species-specific feature layers.
-          </p>
-          <a
-            href="https://apps.fs.usda.gov/fsgisx02/rest/services/rmrs/RMRSAWAE_Aquatic_eDNAtlas_West_Results/MapServer"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Western results feature layers (ArcGIS REST) ↗
-          </a>
-        </article>
-        <article class="resource-card">
-          <h2>Explore the East and Great Plains service</h2>
-          <p>
-            Browse eastern and Great Plains species results and sampling grid layers.
-          </p>
-          <a
-            href="https://apps.fs.usda.gov/fsgisx02/rest/services/rmrs/RMRSAWAE_Aquatic_eDNAtlas_East_Plains_Results/MapServer"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            East and Great Plains feature layers (ArcGIS REST) ↗
-          </a>
-        </article>
-        <article class="resource-card">
-          <h2>Download and cite the geodatabase</h2>
-          <p>
-            The Forest Service Research Data Archive provides the eDNAtlas
-            species-occurrence data and geospatial downloads.
-          </p>
-          <a
-            href="https://doi.org/10.2737/RDS-2018-0010"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Open the data archive record ↗
-          </a>
-        </article>
-      </section>
     </main>
 
-    <dialog id="welcome-dialog" class="welcome-dialog" aria-labelledby="welcome-title" aria-describedby="welcome-description">
+    <dialog id="map-help-dialog" class="welcome-dialog" aria-labelledby="map-help-title">
       <div class="welcome-dialog-header">
-        <p class="dialog-eyebrow">USDA Forest Service · Aquatic eDNAtlas</p>
+        <h2 id="map-help-title">Using and interpreting eDNAtlas data</h2>
         <form method="dialog">
-          <button class="welcome-close" type="submit" aria-label="Close welcome message">×</button>
+          <button class="welcome-close" type="submit" aria-label="Close map help">×</button>
         </form>
       </div>
-      <h2 id="welcome-title">Explore aquatic eDNA results</h2>
-      <p id="welcome-description">
-        This interactive map brings together shared western, eastern, and Great
-        Plains eDNAtlas sample results. Choose species and sampling layers in
-        the Map layers panel, filter by watershed or Forest Service area, and
-        select a point to inspect sample details.
+      <p>Click a map point at any zoom to view details. With the map focused, press Enter to
+        inspect its center. Hover over a point at zoom 10 or closer for a quick look at its eDNA results.</p>
+      <p>At zoom 12 or closer, overlapping points fan apart. Selecting a species zooms to its
+        samples unless an area filter is active. Clearing the area fits any selected species, or
+        returns to the full extent when no species are selected.</p>
+      <p><a href="#map-disclaimer" id="help-disclaimer">Read the Data Disclaimer</a></p>
+      <p>
+        Sample results are queried from the USDA Forest Service and may take a moment to load.
+        <a href="https://apps.fs.usda.gov/fsgisx02/rest/services/rmrs/RMRSAWAE_Aquatic_eDNAtlas_West_Results/MapServer">Western service</a>
+        ·
+        <a href="https://apps.fs.usda.gov/fsgisx02/rest/services/rmrs/RMRSAWAE_Aquatic_eDNAtlas_East_Plains_Results/MapServer">East and Great Plains service</a>
+        ·
+        <a href="https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_ForestSystemBoundaries_01/MapServer">USFS administrative forest boundaries</a>
+        ·
+        <a href="https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer">USGS watershed boundaries</a>
       </p>
+      <p><a href="https://doi.org/10.2737/RDS-2018-0010">View the source data, metadata, and citation</a></p>
+    </dialog>
+    <dialog id="data-disclaimer" class="welcome-dialog" aria-labelledby="data-disclaimer-title">
+      <p class="partner-preview-label">Partner preview</p>
+      <h2 id="data-disclaimer-title">Data Disclaimer</h2>
       <p>
         <strong>Before using results for management decisions:</strong> download
         and review the source data, metadata, sampling design, and limitations.
@@ -893,49 +978,62 @@
         <a href="https://doi.org/10.2737/RDS-2018-0010" target="_blank" rel="noopener noreferrer">
           Download source data and metadata
         </a>
-        <a href="mailto:NGC@usda.gov">Questions? Contact NGC@usda.gov</a>
+        <a href="https://research.fs.usda.gov/rmrs/projects/ednatlas">Forest Service eDNAtlas methods and FAQs</a>
       </div>
       <p class="dialog-disclaimer">
         This is an independent visualization of public Forest Service data,
         not an official Forest Service map or data release.
       </p>
       <form method="dialog">
-        <button class="welcome-continue" type="submit" autofocus>Explore the map</button>
+        <button class="welcome-continue" type="submit" value="acknowledged" autofocus>Continue to Map</button>
       </form>
     </dialog>
+    <script>
+      const mapHelp = document.getElementById("map-help-dialog");
+      const disclaimer = document.getElementById("data-disclaimer");
+      const disclaimerTrigger = document.getElementById("map-disclaimer");
+      // Increment the version when the interpretation notice changes.
+      const disclaimerVersion = "ednatlas-partner-disclaimer-v1";
+      let requiresAcknowledgement = true;
+      try {
+        requiresAcknowledgement = localStorage.getItem(disclaimerVersion) !== "acknowledged";
+      } catch {
+        // Continue to offer acknowledgement when browser storage is unavailable.
+      }
 
-    <footer>
-      <p>
-        <a href="citations.html">Citations and references</a> ·
-        <a href="project-highlights.html">Project highlights</a> ·
-        <a href="contact.html">Contact</a>
-      </p>
-      <p>
-        Data sources: USDA Forest Service, Rocky Mountain Research Station,
-        National Genomics Center for Wildlife and Fish Conservation; USFS
-        administrative forest boundaries; and the USGS Watershed Boundary Dataset.
-        The eDNAtlas western and East/Great Plains services are the 2024 results.
-      </p>
-      <p>
-        Results are included only where contributors have agreed to share them.
-        For research use, cite Young et al. (2018), <em>Species occurrence data
-        from the aquatic eDNAtlas database</em>, Forest Service Research Data
-        Archive, <a href="https://doi.org/10.2737/RDS-2018-0010">doi:10.2737/RDS-2018-0010</a>.
-        Consult the archive for data limitations and the full citation.
-      </p>
-      <div class="agency-brand agency-brand-footer" aria-label="USDA Forest Service and National Genomics Center">
-        <a class="agency-logo-link" href="https://www.usda.gov/" aria-label="USDA">
-          <img src="assets/images/branding/usda-logo.svg" alt="USDA">
-        </a>
-        <a class="agency-logo-link forest-service-logo" href="https://www.fs.usda.gov/" aria-label="U.S. Forest Service">
-          <img src="assets/images/branding/forest-service-logo.svg" alt="U.S. Forest Service">
-        </a>
-        <a class="agency-logo-link ngc-logo-link" href="https://research.fs.usda.gov/rmrs/projects/ednatlas" aria-label="National Genomics Center for Wildlife and Fish Conservation">
-          <img src="assets/images/branding/ngc-logo.png" alt="National Genomics Center for Wildlife and Fish Conservation">
-        </a>
-        <span class="ngc-name">National Genomics Center for Wildlife and Fish Conservation</span>
-      </div>
-    </footer>
+      document.getElementById("map-help").addEventListener("click", function () {
+        mapHelp.showModal();
+      });
+      disclaimerTrigger.addEventListener("click", function () {
+        disclaimer.showModal();
+      });
+      document.getElementById("help-disclaimer").addEventListener("click", function (event) {
+        event.preventDefault();
+        mapHelp.close();
+        disclaimerTrigger.focus();
+        disclaimer.showModal();
+      });
+      disclaimer.addEventListener("cancel", function (event) {
+        if (requiresAcknowledgement) {
+          event.preventDefault();
+        }
+      });
+      disclaimer.addEventListener("close", function () {
+        if (disclaimer.returnValue === "acknowledged" && requiresAcknowledgement) {
+          requiresAcknowledgement = false;
+          try {
+            localStorage.setItem(disclaimerVersion, "acknowledged");
+          } catch {
+            // The current page is still usable when browser storage is blocked.
+          }
+          const mapView = document.querySelector("#map-view[tabindex]");
+          (mapView || disclaimerTrigger).focus({ preventScroll: true });
+        }
+      });
+      if (requiresAcknowledgement) {
+        disclaimer.showModal();
+      }
+    </script>
     <script
       src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
       integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
@@ -983,6 +1081,16 @@
       const map = L.map("map-view").fitBounds([[24, -126], [50, -66]]);
       const mapLayout = document.getElementById("map-layout");
       const layerToggle = document.getElementById("layer-toggle");
+      const summaryDock = document.getElementById("summary-dock");
+      const summaryToggle = document.getElementById("summary-toggle");
+      const mapSummaries = document.getElementById("map-summaries");
+      const layerPanel = document.getElementById("layer-panel-content");
+      const speciesSearch = document.getElementById("species-search");
+      const speciesFilterStatus = document.getElementById("species-filter-status");
+      const samplePanel = document.getElementById("sample-panel");
+      const sampleContent = document.getElementById("sample-content");
+      const sampleAnnouncement = document.getElementById("sample-announcement");
+      const narrowLayout = window.matchMedia("(max-width: 1050px)");
       const areaShadePane = map.createPane("areaShadePane");
       areaShadePane.style.zIndex = "410";
       const areaBoundaryPane = map.createPane("areaBoundaryPane");
@@ -990,32 +1098,23 @@
       const sampleCanvasPane = map.createPane("sampleCanvasPane");
       sampleCanvasPane.style.zIndex = "450";
       const status = document.getElementById("map-status");
+      const retryResults = document.getElementById("retry-results");
+      const exportResults = document.getElementById("export-results");
       const hucFilter = document.getElementById("huc-filter");
       const forestFilter = document.getElementById("forest-filter");
       const clearAreaButton = document.getElementById("clear-area");
       const speciesList = document.getElementById("species-list");
       const speciesCount = document.getElementById("species-count");
       const resultsLegend = document.getElementById("results-legend");
+      const resultsLegendTitle = document.getElementById("results-legend-title");
       const resultsLegendNote = document.getElementById("results-legend-note");
       const resultsSummary = document.getElementById("results-summary");
       const forestLegend = document.getElementById("forest-legend");
       const forestLegendTitle = document.getElementById("forest-legend-title");
-      const forestSummary = document.getElementById("forest-summary");
+      const areaSampleCount = document.getElementById("area-sample-count");
+      const areaAnalysisCount = document.getElementById("area-analysis-count");
+      const areaSpeciesCount = document.getElementById("area-species-count");
       const forestStatus = document.getElementById("forest-status");
-      const welcomeDialog = document.getElementById("welcome-dialog");
-      if (welcomeDialog && typeof welcomeDialog.showModal === "function") {
-        welcomeDialog.showModal();
-      }
-
-      layerToggle.addEventListener("click", function () {
-        const collapsed = mapLayout.classList.toggle("layers-collapsed");
-        layerToggle.setAttribute("aria-expanded", String(!collapsed));
-        layerToggle.setAttribute("aria-label", collapsed ? "Show map layers" : "Hide map layers");
-        layerToggle.title = collapsed ? "Show map layers" : "Hide map layers";
-        window.setTimeout(function () {
-          map.invalidateSize({ pan: false });
-        }, 240);
-      });
       const serviceStates = [];
       const speciesByCode = new Map();
       const selectedSpecies = new Set();
@@ -1042,6 +1141,9 @@
       let refreshSequence = 0;
       let drawScheduled = false;
       let identifyRequest = 0;
+      let selectedPoint = null;
+      let openSampleKey = "";
+      let keepSelectionInView = false;
       let forestFeatures = [];
       let regionFeatures = [];
       let forestsInSelectedHuc = null;
@@ -1053,7 +1155,7 @@
       let areaResultsError = false;
       let forestRequest = 0;
       let fitFullExtentOnLoad = true;
-      let fitSpeciesExtent = false;
+      let lastSpeciesExtentKey = "";
 
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 18,
@@ -1239,13 +1341,15 @@
             const checkbox = document.createElement("input");
             checkbox.type = "checkbox";
             checkbox.value = record.code;
+            checkbox.checked = selectedSpecies.has(record.code);
             checkbox.addEventListener("change", function () {
               if (checkbox.checked) {
                 selectedSpecies.add(record.code);
               } else {
                 selectedSpecies.delete(record.code);
               }
-              refreshMapFeatures(checkbox.checked && !hucFilter.value && !forestFilter.value);
+              updateSpeciesSearch();
+              refreshMapFeatures();
             });
 
             const description = document.createElement("span");
@@ -1257,6 +1361,26 @@
           });
           speciesList.appendChild(group);
         });
+        updateSpeciesSearch();
+      }
+
+      function updateSpeciesSearch() {
+        const query = speciesSearch.value.trim().toLocaleLowerCase();
+        let matches = 0;
+        speciesList.querySelectorAll(".taxon-group").forEach(function (group) {
+          let groupMatches = 0;
+          group.querySelectorAll(".species-option").forEach(function (option) {
+            option.hidden = !option.textContent.toLocaleLowerCase().includes(query);
+            if (!option.hidden) {
+              groupMatches += 1;
+            }
+          });
+          group.hidden = groupMatches === 0;
+          matches += groupMatches;
+        });
+        speciesFilterStatus.textContent = (query
+          ? (matches ? matches + " matching species. " : "No species match this search. ")
+          : "") + selectedSpecies.size + " selected.";
       }
 
       function selectedSpeciesRecords() {
@@ -1796,10 +1920,13 @@
         renderForestOptions();
         if (!code) {
           forestStatus.hidden = true;
-          fitFullSampleExtent();
+          if (!selectedSpecies.size) {
+            fitFullSampleExtent();
+          }
           refreshMapFeatures();
           return;
         }
+        lastSpeciesExtentKey = "";
         forestStatus.hidden = false;
         forestStatus.dataset.state = "";
         forestStatus.textContent = "Loading HUC8 boundary…";
@@ -1850,12 +1977,15 @@
           forestStatus.hidden = true;
           renderHucOptions();
           renderForestOptions();
-          fitFullSampleExtent();
+          if (!selectedSpecies.size) {
+            fitFullSampleExtent();
+          }
           refreshMapFeatures();
           return;
         }
 
         hucFilter.value = "";
+        lastSpeciesExtentKey = "";
         updateAreaClearButton();
         forestsInSelectedHuc = null;
         const isRegion = code.startsWith("region:");
@@ -1981,7 +2111,16 @@
         }, 1000);
       }
 
+      function selectedAreaName() {
+        if (hucFilter.value) {
+          const label = hucFilter.selectedOptions[0]?.textContent.trim() || "";
+          return label.replace(/\s*\(\d{8}\)$/, "") || "HUC8 " + hucFilter.value;
+        }
+        return activeArea?.name || "";
+      }
+
       function renderResultsLegend(records, loading) {
+        updateSpeciesSearch();
         const areaFiltered = Boolean(hucFilter.value || activeArea);
         const selected = areaFiltered
           ? Array.from(speciesByCode.values()).sort(function (a, b) {
@@ -1989,11 +2128,15 @@
           })
           : selectedSpeciesRecords();
         resultsLegend.hidden = !areaFiltered && selected.length === 0;
+        updateSummaryVisibility();
         if (resultsLegend.hidden) {
           resultsSummary.replaceChildren();
           return;
         }
 
+        const areaName = selectedAreaName();
+        const resultsName = areaName || (selected.length === 1 ? selected[0].name : "");
+        resultsLegendTitle.textContent = resultsName ? resultsName + " eDNA Results" : "Selected species results";
         const visibleRecords = filteredRecords(records);
         const mappedSpecies = selectedSpeciesRecords();
         resultsLegendNote.textContent = areaFiltered
@@ -2007,6 +2150,10 @@
         }
 
         resultsSummary.replaceChildren();
+        if (status.dataset.state === "error") {
+          resultsSummary.textContent = "Selected results could not be loaded.";
+          return;
+        }
         selected.forEach(function (species, index) {
           const uniqueResults = new Map();
           visibleRecords.forEach(function (record) {
@@ -2086,8 +2233,10 @@
           row.appendChild(inProgressKey);
           resultsSummary.appendChild(row);
         });
-        if (areaFiltered && !resultsSummary.children.length) {
-          resultsSummary.textContent = "No shared species assay results were found in this area.";
+        if (!resultsSummary.children.length) {
+          resultsSummary.textContent = areaFiltered
+            ? "No shared species assay results were found in this area."
+            : "No shared assay results were found for the selected species.";
         }
       }
 
@@ -2102,65 +2251,57 @@
           : baseFeatures;
         const visibleCount = filteredRecords(visibleRecords).length;
         const areaFiltered = Boolean(hucFilter.value || activeArea);
-        status.hidden = false;
+        status.hidden = !selected.length && !areaFiltered;
         status.dataset.state = "";
+        if (status.hidden) {
+          status.textContent = "";
+          return;
+        }
         status.textContent = selected.length
           ? visibleCount.toLocaleString() + (areaFiltered
             ? " individual sample records with selected results in the area; outside-area records are not counted. Zoom in to separate overlapping samples."
             : " individual sample records with selected results shown; overlapping points fan apart at zoom level 12 or higher.")
-          : visibleCount.toLocaleString() + (areaFiltered
-            ? " sampling locations in the area; outside-area locations are not counted."
-            : " sampling locations shown; overlapping points fan apart at zoom level 12 or higher.");
+          : visibleCount.toLocaleString() + " sampling locations in the area; outside-area locations are not counted.";
       }
 
       function updateForestLegend() {
-        const areaFiltered = Boolean(hucFilter.value || activeArea);
-        forestLegend.hidden = !areaFiltered;
-        if (!areaFiltered) {
-          forestSummary.replaceChildren();
+        const areaName = selectedAreaName();
+        forestLegend.hidden = !areaName;
+        updateSummaryVisibility();
+        if (!areaName) {
           return;
         }
-        const locations = new Map();
+        forestLegendTitle.textContent = areaName;
+        const locations = new Set();
         filteredRecords(allBaseFeatures || baseFeatures).forEach(function (record) {
-          locations.set(recordSampleKey(record), record);
+          locations.add(recordSampleKey(record));
         });
-        let label;
-        if (hucFilter.value) {
-          const sample = (allBaseFeatures || baseFeatures).find(function (record) {
-            return valueText(recordProperties(record).HUC8) === hucFilter.value;
-          });
-          const name = sample ? valueText(recordProperties(sample).HUC8_Name) : "";
-          label = "HUC8 " + hucFilter.value + (name ? " · " + name : "");
-        } else {
-          label = activeArea.name;
+        areaSampleCount.textContent = locations.size.toLocaleString();
+
+        if (areaResultsLoading || areaResultsError) {
+          const resultStatus = areaResultsError ? "Unavailable" : "Loading…";
+          areaAnalysisCount.textContent = resultStatus;
+          areaSpeciesCount.textContent = resultStatus;
+          return;
         }
-        let analysesSummary;
-        if (areaResultsLoading) {
-          analysesSummary = "Loading eDNA analysis totals…";
-        } else if (areaResultsError) {
-          analysesSummary = "eDNA analysis totals unavailable.";
-        } else {
-          let totalAnalyses = 0;
-          let speciesCount = 0;
-          const areaRecords = filteredRecords(resultFeatures);
-          speciesByCode.forEach(function (species) {
-            const analyzedSamples = new Set();
-            areaRecords.forEach(function (record) {
-              if (speciesStatus(record, species.code)) {
-                analyzedSamples.add(recordSampleKey(record));
-              }
-            });
-            if (analyzedSamples.size) {
-              totalAnalyses += analyzedSamples.size;
-              speciesCount += 1;
+
+        let totalAnalyses = 0;
+        let speciesCount = 0;
+        const areaRecords = filteredRecords(resultFeatures);
+        speciesByCode.forEach(function (species) {
+          const analyzedSamples = new Set();
+          areaRecords.forEach(function (record) {
+            if (speciesStatus(record, species.code)) {
+              analyzedSamples.add(recordSampleKey(record));
             }
           });
-          analysesSummary = totalAnalyses.toLocaleString() + " eDNA analyses across "
-            + speciesCount.toLocaleString() + " species";
-        }
-        forestLegendTitle.textContent = "Selected area";
-        forestSummary.textContent = label + " · " + locations.size.toLocaleString()
-          + " sampling locations · " + analysesSummary;
+          if (analyzedSamples.size) {
+            totalAnalyses += analyzedSamples.size;
+            speciesCount += 1;
+          }
+        });
+        areaAnalysisCount.textContent = totalAnalyses.toLocaleString();
+        areaSpeciesCount.textContent = speciesCount.toLocaleString();
       }
 
       function updateFilteredView() {
@@ -2168,7 +2309,7 @@
         renderResultsLegend(resultFeatures, false);
         updateForestLegend();
         updateMapStatus();
-        document.getElementById("export-results").disabled = false;
+        exportResults.disabled = false;
       }
 
       function drawMarkerCanvas() {
@@ -2231,8 +2372,7 @@
             radius: radius,
             record: record,
             results: knownResults,
-            multiSpecies: multiSpecies,
-            isResult: knownResults.length > 0
+            multiSpecies: multiSpecies
           });
         }
 
@@ -2301,8 +2441,8 @@
               x: marker.x,
               y: marker.y,
               radius: marker.radius,
-              records: [marker.record],
-              isResult: marker.isResult
+              record: marker.record,
+              records: [marker.record]
             });
           });
           return;
@@ -2349,8 +2489,8 @@
               x: marker.x,
               y: marker.y,
               radius: marker.radius,
-              records: [marker.record],
-              isResult: marker.isResult
+              record: marker.record,
+              records: [marker.record]
             });
             return;
           }
@@ -2379,8 +2519,8 @@
               x: x,
               y: y,
               radius: marker.radius,
-              records: records,
-              isResult: marker.isResult
+              record: marker.record,
+              records: records
             });
           });
         });
@@ -2405,7 +2545,27 @@
           + scale + ")";
       }
 
-      async function refreshMapFeatures(zoomToSpecies) {
+      function fitSelectedSpeciesExtent(selected, records) {
+        const points = [];
+        records.forEach(function (record) {
+          if (!selected.some(function (species) { return speciesStatus(record, species.code); })) {
+            return;
+          }
+          const geometry = record.feature.geometry;
+          if (!geometry || geometry.type !== "Point") {
+            return;
+          }
+          const [longitude, latitude] = geometry.coordinates;
+          if (Number.isFinite(latitude) && Number.isFinite(longitude)) {
+            points.push(L.latLng(latitude, longitude));
+          }
+        });
+        if (points.length) {
+          map.fitBounds(L.latLngBounds(points), { padding: [24, 24], maxZoom: 8 });
+        }
+      }
+
+      async function refreshMapFeatures() {
         if (refreshController) {
           refreshController.abort();
         }
@@ -2414,6 +2574,8 @@
         const sequence = ++refreshSequence;
         const selected = selectedSpeciesRecords();
         const areaFiltered = Boolean(hucFilter.value || activeArea);
+        const hasArea = Boolean(areaFiltered || forestFilter.value);
+        const speciesExtentKey = hasArea ? "" : selected.map(function (species) { return species.code; }).join(",");
         areaResultsLoading = areaFiltered;
         areaResultsError = false;
         const areaSpecies = areaFiltered
@@ -2422,6 +2584,8 @@
         const samplingLocations = document.getElementById("sampling-locations").checked;
         const baseRequests = [];
         const resultRequests = [];
+        retryResults.hidden = true;
+        exportResults.disabled = true;
         const partialBaseKeys = new Set(partialBaseFeatures.map(recordSampleKey));
         const baseFieldNames = [
           "OBJECTID", "HUC8", "HUC8_Name", "ID_Tag", "eDNA_ID",
@@ -2545,16 +2709,11 @@
             fitFullSampleExtent();
           }
           renderHucOptions();
-          if (zoomToSpecies && selected.length && !hucFilter.value && !activeArea) {
-            const points = resultFeatures.map(function (record) {
-              const geometry = record.feature.geometry;
-              return geometry && geometry.type === "Point"
-                ? L.latLng(geometry.coordinates[1], geometry.coordinates[0])
-                : null;
-            }).filter(Boolean);
-            if (points.length) {
-              map.fitBounds(L.latLngBounds(points), { padding: [24, 24], maxZoom: 8 });
-            }
+          if (hucFilter.value || forestFilter.value || activeArea) {
+            lastSpeciesExtentKey = "";
+          } else if (speciesExtentKey !== lastSpeciesExtentKey) {
+            fitSelectedSpeciesExtent(selected, resultFeatures);
+            lastSpeciesExtentKey = speciesExtentKey;
           }
           updateFilteredView();
         } catch (error) {
@@ -2566,11 +2725,17 @@
           areaResultsError = areaFiltered;
           status.dataset.state = "error";
           status.textContent = "Some sample results could not be loaded: " + error.message;
+          retryResults.hidden = false;
           renderResultsLegend([], false);
           updateForestLegend();
         }
       }
 
+      retryResults.addEventListener("click", function () {
+        refreshMapFeatures();
+        status.setAttribute("tabindex", "-1");
+        status.focus({ preventScroll: true });
+      });
       hucFilter.addEventListener("change", selectHuc);
       forestFilter.addEventListener("change", selectForestOrRegion);
       clearAreaButton.addEventListener("click", function () {
@@ -2594,14 +2759,27 @@
           }
         }
       });
-      document.getElementById("export-results").addEventListener("click", exportFilteredResults);
-      document.getElementById("clear-species").addEventListener("click", function () {
+      exportResults.addEventListener("click", exportFilteredResults);
+      function clearSpeciesSelection() {
         selectedSpecies.clear();
         speciesList.querySelectorAll("input:checked").forEach(function (checkbox) {
           checkbox.checked = false;
         });
+        updateSpeciesSearch();
+      }
+
+      document.getElementById("clear-species").addEventListener("click", function () {
+        clearSpeciesSelection();
         refreshMapFeatures();
       });
+      document.getElementById("reset-filters").addEventListener("click", function () {
+        speciesSearch.value = "";
+        clearSpeciesSelection();
+        hucFilter.value = "";
+        forestFilter.value = "";
+        selectHuc();
+      });
+      speciesSearch.addEventListener("input", updateSpeciesSearch);
 
       function identifySamples(state, latlng) {
         if (!state.identifyLayerIds.length) {
@@ -2660,16 +2838,153 @@
         return clickedAt.lat.toFixed(5) + ", " + clickedAt.lng.toFixed(5) + " (map selection)";
       }
 
-      function renderSamplePopup(matches, errors, clickedAt, pending) {
-        const content = document.createElement("div");
-        content.className = "sample-popup";
-        const heading = document.createElement("h3");
-        heading.textContent = "eDNAtlas sample details";
-        content.appendChild(heading);
+      function updateSummaryVisibility() {
+        const available = !forestLegend.hidden || !resultsLegend.hidden;
+        summaryDock.hidden = !available;
+        summaryDock.parentElement.classList.toggle("summaries-open", available && !mapSummaries.hidden);
+      }
 
+      function setSummariesOpen(open) {
+        mapSummaries.hidden = !open;
+        summaryDock.classList.toggle("summaries-collapsed", !open);
+        const label = open ? "Hide results summaries" : "Show results summaries";
+        summaryToggle.setAttribute("aria-expanded", String(open));
+        summaryToggle.setAttribute("aria-label", label);
+        summaryToggle.title = label;
+        updateSummaryVisibility();
+      }
+
+      function setFiltersOpen(open) {
+        layerPanel.hidden = !open;
+        mapLayout.classList.toggle("layers-collapsed", !open);
+        layerToggle.setAttribute("aria-expanded", String(open));
+        const label = open ? "Hide filters" : "Show filters";
+        layerToggle.setAttribute("aria-label", label);
+        layerToggle.title = label;
+      }
+
+      function closeSamplePanel() {
+        identifyRequest += 1;
+        selectedPoint = null;
+        samplePanel.hidden = true;
+        mapLayout.classList.remove("sample-open");
+        sampleContent.replaceChildren();
+        sampleAnnouncement.textContent = "";
+      }
+
+      function openSamplePanel(point) {
+        selectedPoint = point;
+        keepSelectionInView = true;
+        if (narrowLayout.matches) {
+          setFiltersOpen(false);
+          if (!summaryDock.hidden) {
+            setSummariesOpen(false);
+          }
+        }
+        samplePanel.hidden = false;
+        samplePanel.scrollTop = 0;
+        mapLayout.classList.add("sample-open");
+        requestAnimationFrame(updateMapLayout);
+      }
+
+      function updateMapLayout() {
+        map.invalidateSize({ animate: false, debounceMoveend: true });
+        if (keepSelectionInView && selectedPoint && !samplePanel.hidden) {
+          const point = map.latLngToContainerPoint(selectedPoint);
+          const size = map.getSize();
+          const margin = 24;
+          const bottomInset = narrowLayout.matches
+            ? size.y - (samplePanel.getBoundingClientRect().top - map.getContainer().getBoundingClientRect().top)
+            : 0;
+          const right = Math.max(margin, size.x - margin);
+          const bottom = Math.max(margin, size.y - bottomInset - margin);
+          const offset = L.point(
+            point.x - Math.max(margin, Math.min(point.x, right)),
+            point.y - Math.max(margin, Math.min(point.y, bottom))
+          );
+          if (offset.x || offset.y) {
+            map.panBy(offset, { animate: false });
+          }
+          keepSelectionInView = false;
+        }
+        scheduleCanvasDraw();
+      }
+
+      function showSampleContent(content) {
+        const pickerFocused = document.activeElement === document.getElementById("sample-picker");
+        const previousHeight = samplePanel.offsetHeight;
+        sampleContent.replaceChildren(content);
+        if (narrowLayout.matches && samplePanel.offsetHeight > previousHeight) {
+          keepSelectionInView = true;
+          requestAnimationFrame(updateMapLayout);
+        }
+        if (pickerFocused) {
+          (document.getElementById("sample-picker") || document.getElementById("sample-panel-title"))
+            .focus({ preventScroll: true });
+        }
+        sampleAnnouncement.textContent = typeof content === "string"
+          ? content
+          : "Sample details updated.";
+      }
+
+      layerToggle.addEventListener("click", function () {
+        const open = layerPanel.hidden;
+        if (open && narrowLayout.matches) {
+          if (!samplePanel.hidden) {
+            closeSamplePanel();
+          }
+          if (!summaryDock.hidden) {
+            setSummariesOpen(false);
+          }
+        }
+        setFiltersOpen(open);
+      });
+      summaryToggle.addEventListener("click", function () {
+        const open = mapSummaries.hidden;
+        if (open && narrowLayout.matches) {
+          setFiltersOpen(false);
+          if (!samplePanel.hidden) {
+            closeSamplePanel();
+          }
+        }
+        setSummariesOpen(open);
+      });
+      mapSummaries.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+          setSummariesOpen(false);
+          summaryToggle.focus();
+        }
+      });
+      document.getElementById("close-sample").addEventListener("click", function () {
+        closeSamplePanel();
+        map.getContainer().focus({ preventScroll: true });
+      });
+      samplePanel.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+          document.getElementById("close-sample").click();
+        }
+      });
+      layerPanel.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && event.target !== speciesSearch) {
+          setFiltersOpen(false);
+          layerToggle.focus();
+        }
+      });
+      narrowLayout.addEventListener("change", function () {
+        setFiltersOpen(!narrowLayout.matches);
+        if (!samplePanel.hidden) {
+          keepSelectionInView = true;
+          requestAnimationFrame(updateMapLayout);
+        }
+      });
+      setFiltersOpen(true);
+      new ResizeObserver(updateMapLayout).observe(map.getContainer());
+
+      function renderSampleDetails(matches, errors, clickedAt, pending) {
+        const content = document.createElement("div");
         errors.forEach(function (message) {
           const warning = document.createElement("p");
-          warning.className = "popup-warning";
+          warning.className = "sample-warning";
           warning.textContent = message;
           content.appendChild(warning);
         });
@@ -2682,9 +2997,17 @@
         }
 
         const samples = new Map();
-        matches.forEach(function (match) {
+        matches.forEach(function (match, index) {
           const properties = match.feature.properties || match.feature.attributes || {};
-          const key = valueText(properties.ID_Tag) || valueText(properties.eDNA_ID) || String(properties.OBJECTID);
+          const labId = valueText(properties.ID_Tag);
+          const siteId = valueText(properties.eDNA_ID);
+          const objectId = valueText(properties.OBJECTID);
+          const layerId = match.layerId ?? match.feature.layerId ?? "";
+          const identifier = labId ? "lab:" + labId
+            : siteId ? "site:" + siteId
+            : objectId ? "object:" + layerId + ":" + objectId
+            : "match:" + index;
+          const key = match.service.key + ":" + identifier;
           let sample = samples.get(key);
           if (!sample) {
             sample = { properties: {}, geometry: match.feature.geometry, regions: new Set() };
@@ -2715,7 +3038,9 @@
           "FIELD_ZONE", "FIELD_EASTING", "FIELD_NORTHING",
           "FIELD_LATITUDE", "FIELD_LONGITUDE"
         ]);
-        samples.forEach(function (sample) {
+        const cards = new Map();
+        const picker = document.createElement("select");
+        samples.forEach(function (sample, key) {
           const properties = sample.properties;
           const card = document.createElement("section");
           const siteName = valueText(properties.GNIS_NAME)
@@ -2725,11 +3050,12 @@
           title.textContent = siteName || "Sample " + (valueText(properties.ID_Tag) || valueText(properties.eDNA_ID) || "record");
           card.appendChild(title);
 
+          const metadataHeading = document.createElement("h4");
+          metadataHeading.textContent = "Sample metadata";
+          card.appendChild(metadataHeading);
           const details = document.createElement("dl");
           details.className = "sample-details";
-          addDetail(details, "Region", Array.from(sample.regions).join(", "));
-          addDetail(details, "eDNA site ID", properties.eDNA_ID);
-          addDetail(details, "Lab sample ID", properties.ID_Tag);
+          addDetail(details, "Sample ID", properties.ID_Tag);
           const collected = properties.Date_Collected;
           if (collected !== undefined && collected !== null && collected !== "") {
             const date = new Date(Number(collected));
@@ -2751,11 +3077,8 @@
             "HUC 8",
             [valueText(properties.HUC8), watershed].filter(Boolean).join(" · ")
           );
-          addDetail(details, "NHD reach code", properties.REACHCODE);
           const sampled = valueText(properties.Sampled).toUpperCase();
           addDetail(details, "Sampling status", sampled === "Y" ? "Sampled" : sampled === "N" ? "Not sampled" : properties.Sampled);
-          const shared = valueText(properties.InResults).toUpperCase();
-          addDetail(details, "In shared results", shared === "Y" ? "Yes" : shared === "N" ? "No" : properties.InResults);
           addDetail(details, "Coordinates", sampleCoordinates(properties, sample.geometry, clickedAt));
           addDetail(details, "Public land", properties.PublicLand);
           addDetail(details, "Elevation (m)", properties.Elev_m);
@@ -2767,8 +3090,8 @@
           }).map(function (code) {
             const rawValue = valueText(properties[code]).toUpperCase();
             const result = rawValue === "Y" ? "Detected"
-              : rawValue === "N" ? "Not detected"
-                : rawValue === "IP" ? "In progress" : valueText(properties[code]);
+              : rawValue === "N" ? "Not Detected"
+                : rawValue === "IP" ? "In Progress" : valueText(properties[code]);
             return {
               code: code,
               name: speciesByCode.has(code) ? speciesByCode.get(code).name : code,
@@ -2778,18 +3101,13 @@
             return a.name.localeCompare(b.name);
           });
           const resultsHeading = document.createElement("h4");
-          resultsHeading.textContent = "Species assayed at this sample";
+          resultsHeading.textContent = "eDNA Results";
           card.appendChild(resultsHeading);
-          const resultNote = document.createElement("p");
-          resultNote.textContent = "Y/N values are shown as detected/not detected; IP means in progress.";
-          card.appendChild(resultNote);
           if (results.length) {
-            const list = document.createElement("ul");
-            list.className = "species-results";
+            const list = document.createElement("dl");
+            list.className = "sample-details sample-assays";
             results.forEach(function (result) {
-              const item = document.createElement("li");
-              item.textContent = result.name + " (" + result.code + "): " + result.result;
-              list.appendChild(item);
+              addDetail(list, result.name + " (" + result.code + ")", result.result);
             });
             card.appendChild(list);
           } else {
@@ -2797,91 +3115,232 @@
             empty.textContent = "No species-result fields are populated for this sample.";
             card.appendChild(empty);
           }
-          content.appendChild(card);
+          cards.set(key, card);
+          const option = document.createElement("option");
+          option.value = key;
+          const identifier = valueText(properties.ID_Tag) || valueText(properties.eDNA_ID);
+          option.textContent = [identifier || title.textContent, ...sample.regions].join(" · ");
+          picker.appendChild(option);
         });
+
+        if (samples.size > 1) {
+          const label = document.createElement("label");
+          label.textContent = "Choose a sample (" + samples.size + ")";
+          picker.id = "sample-picker";
+          label.htmlFor = picker.id;
+          content.append(label, picker);
+          if (cards.has(openSampleKey)) {
+            picker.value = openSampleKey;
+          }
+          const currentCard = document.createElement("div");
+          content.appendChild(currentCard);
+          function showCurrentSample() {
+            openSampleKey = picker.value;
+            currentCard.replaceChildren(cards.get(openSampleKey));
+          }
+          picker.addEventListener("change", showCurrentSample);
+          showCurrentSample();
+        } else {
+          content.appendChild(cards.values().next().value);
+        }
         return content;
       }
 
-      map.on("click", function (event) {
-        const requestId = ++identifyRequest;
-        const clickPoint = event.containerPoint;
+      function nearestSampleMarker(point) {
         let nearest = null;
-        let nearestDistance = Infinity;
+        let nearestSquared = Infinity;
         visibleMarkers.forEach(function (marker) {
-          const distance = Math.hypot(marker.x - clickPoint.x, marker.y - clickPoint.y);
-          if (distance <= marker.radius + 5 && distance < nearestDistance) {
+          const distanceSquared = (marker.x - point.x) ** 2 + (marker.y - point.y) ** 2;
+          if (distanceSquared <= (marker.radius + 5) ** 2 && distanceSquared < nearestSquared) {
             nearest = marker;
-            nearestDistance = distance;
+            nearestSquared = distanceSquared;
           }
         });
-        const popup = L.popup({ maxWidth: 380, maxHeight: 450 })
-          .setLatLng(event.latlng)
-          .openOn(map);
-        if (nearest && map.getZoom() < 10 && !nearest.isResult) {
-          popup.setContent("Zoom in to level 10 or higher to select an individual sample point.");
+        return nearest;
+      }
+
+      const sampleRecordCache = new Map();
+
+      function loadSampleRecord(record) {
+        const objectId = valueText(recordProperties(record).OBJECTID);
+        if (!/^\d+$/.test(objectId) || !Number.isInteger(record.layerId)) {
+          return Promise.resolve(record);
+        }
+        const key = record.service.key + ":" + record.layerId + ":" + objectId;
+        if (sampleRecordCache.has(key)) {
+          return sampleRecordCache.get(key);
+        }
+
+        const params = new URLSearchParams({
+          f: "json",
+          objectIds: objectId,
+          outFields: "*",
+          returnGeometry: "false"
+        });
+        const request = fetch(record.service.url + "/" + record.layerId + "/query?" + params)
+          .then(function (response) {
+            if (!response.ok) {
+              throw new Error("Sample lookup returned HTTP " + response.status);
+            }
+            return response.json();
+          }).then(function (data) {
+            const fields = data.features?.[0]?.attributes;
+            if (data.error || !fields) {
+              throw new Error("The sampling service did not return this record.");
+            }
+            return {
+              ...record,
+              feature: {
+                geometry: record.feature.geometry,
+                properties: { ...recordProperties(record), ...fields }
+              }
+            };
+          }).catch(function (error) {
+            if (sampleRecordCache.get(key) === request) {
+              sampleRecordCache.delete(key);
+            }
+            throw error;
+          });
+        sampleRecordCache.set(key, request);
+        if (sampleRecordCache.size > 64) {
+          sampleRecordCache.delete(sampleRecordCache.keys().next().value);
+        }
+        return request;
+      }
+
+      const hoverTooltip = L.tooltip({
+        className: "sample-hover",
+        direction: "auto",
+        offset: L.point(7, 0),
+        interactive: true
+      });
+      let hoveredRecord = null;
+      let hoverDelay;
+      let hoverClose;
+
+      function clearSampleHover() {
+        window.clearTimeout(hoverDelay);
+        window.clearTimeout(hoverClose);
+        hoveredRecord = null;
+        hoverTooltip.remove();
+      }
+
+      function scheduleHoverClose() {
+        window.clearTimeout(hoverClose);
+        hoverClose = window.setTimeout(clearSampleHover, 200);
+      }
+
+      function renderSampleHover(record, message) {
+        const properties = recordProperties(record);
+        const content = document.createElement("div");
+        const title = document.createElement("strong");
+        title.textContent = valueText(properties.GNIS_NAME)
+          || valueText(properties.GNIS_NAME_HR)
+          || valueText(properties.Feature_Name)
+          || "Waterbody name unavailable";
+        content.appendChild(title);
+        Array.from(speciesByCode.keys()).sort().forEach(function (code) {
+          const status = speciesStatus(record, code);
+          if (status) {
+            const row = document.createElement("code");
+            row.textContent = code + " = " + status;
+            content.appendChild(row);
+          }
+        });
+        if (message || content.childElementCount === 1) {
+          const note = document.createElement("span");
+          note.textContent = message || "No eDNA results reported.";
+          content.appendChild(note);
+        }
+        return content;
+      }
+
+      function hoverSample(event) {
+        if (map.getZoom() < 10) {
           return;
         }
-        if (nearest) {
-          const localMatches = nearest.records.map(function (record) {
-            return { feature: record.feature, service: record.service };
+        if (event.originalEvent?.target?.closest?.(".sample-hover")) {
+          window.clearTimeout(hoverClose);
+          return;
+        }
+        const marker = nearestSampleMarker(event.containerPoint);
+        if (!marker) {
+          if (hoveredRecord && !map.hasLayer(hoverTooltip)) {
+            clearSampleHover();
+          } else if (hoveredRecord) {
+            scheduleHoverClose();
+          }
+          return;
+        }
+        window.clearTimeout(hoverClose);
+        if (hoveredRecord === marker.record) {
+          return;
+        }
+        clearSampleHover();
+        const record = marker.record;
+        hoveredRecord = record;
+        hoverDelay = window.setTimeout(function () {
+          const anchor = map.containerPointToLatLng(L.point(marker.x, marker.y));
+          hoverTooltip.setLatLng(anchor)
+            .setContent(renderSampleHover(record, "Loading eDNA results…"))
+            .addTo(map);
+          const element = hoverTooltip.getElement();
+          L.DomEvent.disableScrollPropagation(element);
+          element.addEventListener("mouseenter", function () {
+            window.clearTimeout(hoverClose);
           });
-          popup.setContent(renderSamplePopup(localMatches, [], event.latlng, true));
-          const lookups = nearest.records.map(function (record) {
-            const state = serviceStates.find(function (item) {
-              return item.service.key === record.service.key;
-            });
-            const geometry = record.feature.geometry;
-            if (!state || !geometry || geometry.type !== "Point") {
-              return Promise.resolve([]);
+          element.addEventListener("mouseleave", scheduleHoverClose);
+          loadSampleRecord(record).then(function (fullRecord) {
+            if (hoveredRecord === record) {
+              hoverTooltip.setContent(renderSampleHover(fullRecord));
             }
-            return identifySamples(
-              state,
-              L.latLng(geometry.coordinates[1], geometry.coordinates[0])
-            );
+          }).catch(function () {
+            if (hoveredRecord === record) {
+              hoverTooltip.setContent(renderSampleHover(record, "Additional results unavailable."));
+            }
           });
-          Promise.allSettled(lookups).then(function (results) {
+        }, 220);
+      }
+
+      function inspectSample(event) {
+        clearSampleHover();
+        const nearest = nearestSampleMarker(event.containerPoint);
+        if (!nearest && map.getZoom() < 10) {
+          return;
+        }
+        const requestId = ++identifyRequest;
+        openSampleKey = "";
+        openSamplePanel(event.latlng);
+        if (event.originalEvent?.type === "keydown") {
+          document.getElementById("sample-panel-title").focus({ preventScroll: true });
+        }
+        if (nearest) {
+          showSampleContent(renderSampleDetails(nearest.records, [], event.latlng, true));
+          Promise.allSettled(nearest.records.map(loadSampleRecord)).then(function (results) {
             if (requestId !== identifyRequest) {
               return;
             }
-            const matches = [];
-            const errors = [];
-            results.forEach(function (result, index) {
-              const record = nearest.records[index];
-              const localMatch = localMatches[index];
-              if (result.status === "rejected") {
-                console.error("Unable to load additional sample assay details:", result.reason);
-                errors.push("Additional assay details could not be retrieved for one or more samples.");
-                matches.push(localMatch);
-                return;
-              }
-              const localProperties = recordProperties(record);
-              const identifier = valueText(localProperties.ID_Tag) || valueText(localProperties.eDNA_ID);
-              const identified = result.value.filter(function (match) {
-                const properties = match.feature.properties || match.feature.attributes || {};
-                const matchIdentifier = valueText(properties.ID_Tag) || valueText(properties.eDNA_ID);
-                return identifier && matchIdentifier === identifier;
-              });
-              matches.push.apply(matches, identified.length ? identified : [localMatch]);
+            const errors = results.some(function (result) {
+              return result.status === "rejected";
+            }) ? ["Additional assay details could not be retrieved for one or more samples."] : [];
+            const matches = results.map(function (result, index) {
+              return result.status === "fulfilled" ? result.value : nearest.records[index];
             });
-            popup.setContent(renderSamplePopup(matches, errors, event.latlng, false));
+            showSampleContent(renderSampleDetails(matches, errors, event.latlng, false));
           });
           return;
         }
-        if (map.getZoom() < 10) {
-          popup.setContent("Zoom in to level 10 or higher to select an individual sample point.");
-          return;
-        }
-        popup.setContent("Looking up sample metadata in both data services…");
+        showSampleContent("Looking up sample metadata in both data services…");
         let pending = serviceStates.length;
         const errors = [];
         const matches = [];
-        function updatePopup() {
+        function updateDetails() {
           if (requestId === identifyRequest) {
-            popup.setContent(renderSamplePopup(matches, errors, event.latlng, pending > 0));
+            showSampleContent(renderSampleDetails(matches, errors, event.latlng, pending > 0));
           }
         }
         if (!pending) {
-          popup.setContent("The eDNAtlas services are still loading. Try again in a moment.");
+          showSampleContent("The eDNAtlas services are still loading. Try again in a moment.");
           return;
         }
         serviceStates.forEach(function (state) {
@@ -2892,9 +3351,26 @@
             errors.push("One data service could not be searched.");
           }).then(function () {
             pending -= 1;
-            updatePopup();
+            updateDetails();
           });
         });
+      }
+      map.on("click", inspectSample);
+      map.on("mousemove", hoverSample);
+      map.on("mouseout", scheduleHoverClose);
+      map.on("movestart zoomstart", clearSampleHover);
+      map.getContainer().addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+          clearSampleHover();
+        }
+        if (event.target === map.getContainer() && event.key === "Enter") {
+          event.preventDefault();
+          inspectSample({
+            containerPoint: map.getSize().divideBy(2),
+            latlng: map.getCenter(),
+            originalEvent: event
+          });
+        }
       });
 
       map.on("moveend resize", scheduleCanvasDraw);
@@ -2919,6 +3395,10 @@
             }
           }
         });
+        const linkedSpecies = new URLSearchParams(window.location.search).get("species");
+        if (speciesByCode.has(linkedSpecies)) {
+          selectedSpecies.add(linkedSpecies);
+        }
         renderSpeciesList();
 
         if (failures.length) {

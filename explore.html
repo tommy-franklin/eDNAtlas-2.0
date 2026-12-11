@@ -135,13 +135,109 @@
       }
 
       .map-toolbar {
-        display: flex;
-        flex-wrap: wrap;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, min(33rem, 39%)) minmax(0, 1fr);
+        grid-template-areas: "help totals export";
         align-items: center;
         gap: 0.5rem 1rem;
         padding: 0.65rem;
         border-bottom: 1px solid var(--site-border);
         background: #fff;
+      }
+
+      .toolbar-help,
+      .toolbar-export {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-width: 0;
+      }
+
+      .toolbar-help {
+        grid-area: help;
+      }
+
+      .dataset-snapshot {
+        grid-area: totals;
+      }
+
+      .toolbar-export {
+        grid-area: export;
+        justify-content: flex-end;
+      }
+
+      .toolbar-status {
+        min-width: 0;
+      }
+
+      #export-results {
+        flex: 0 0 auto;
+        justify-self: end;
+      }
+
+      .dataset-values {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.4rem;
+        margin: 0;
+      }
+
+      .dataset-values > div {
+        display: flex;
+        flex-direction: column-reverse;
+        justify-content: center;
+        text-align: center;
+      }
+
+      .dataset-values dt {
+        color: var(--site-muted);
+        font-size: 0.69rem;
+        line-height: 1.15;
+      }
+
+      .dataset-values dd {
+        margin: 0;
+        color: var(--site-ink);
+        font-size: 1rem;
+        font-weight: 750;
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+      }
+
+      @media (max-width: 1020px) {
+        .map-toolbar {
+          grid-template-columns: minmax(0, 1fr) auto;
+          grid-template-areas:
+            "help export"
+            "totals totals"
+            "status status";
+          column-gap: 0.4rem;
+        }
+
+        .toolbar-export {
+          display: contents;
+        }
+
+        #export-results {
+          grid-area: export;
+        }
+
+        .toolbar-status {
+          grid-area: status;
+        }
+      }
+
+      @media (max-width: 420px) {
+        .toolbar-help {
+          flex-wrap: wrap;
+          gap: 0.25rem;
+        }
+
+        .toolbar-help .panel-button,
+        #export-results {
+          padding-inline: 0.45rem;
+          font-size: 0.75rem;
+        }
       }
 
       .panel-button {
@@ -687,7 +783,6 @@
 
       #map-status {
         margin: 0;
-        flex: 1 1 14rem;
         color: #52665c;
         font-size: 0.85rem;
       }
@@ -714,10 +809,6 @@
           height: 1.8rem;
         }
 
-        #map-status {
-          order: 1;
-          flex-basis: 100%;
-        }
       }
 
       @media (max-width: 1050px) {
@@ -811,11 +902,25 @@
 
     <main id="main">
         <div class="map-toolbar">
-          <button id="map-help" class="panel-button" type="button" aria-haspopup="dialog">Map Help</button>
-          <button id="map-disclaimer" class="panel-button" type="button" aria-haspopup="dialog">Data Disclaimer</button>
-          <p id="map-status" role="status" aria-live="polite">Loading western and East/Great Plains data services…</p>
-          <button id="retry-results" class="panel-button" type="button" hidden>Retry loading data</button>
-          <button id="export-results" class="export-button" type="button" aria-label="Export filtered results as CSV" disabled>Export CSV</button>
+          <div class="toolbar-help">
+            <button id="map-help" class="panel-button" type="button" aria-haspopup="dialog">Map Help</button>
+            <button id="map-disclaimer" class="panel-button" type="button" aria-haspopup="dialog">Data Disclaimer</button>
+          </div>
+          <div class="dataset-snapshot" id="dataset-totals-strip" role="group" aria-label="Dataset totals">
+            <dl class="dataset-values">
+              <div><dt>eDNA samples</dt><dd>33,472</dd></div>
+              <div><dt>Species analyses</dt><dd>43,572</dd></div>
+              <div><dt>Species</dt><dd>101</dd></div>
+              <div><dt>National Forests &amp; Grasslands</dt><dd>74</dd></div>
+            </dl>
+          </div>
+          <div class="toolbar-export">
+            <div class="toolbar-status">
+              <p id="map-status" role="status" aria-live="polite">Loading western and East/Great Plains data services…</p>
+              <button id="retry-results" class="panel-button" type="button" hidden>Retry loading data</button>
+            </div>
+            <button id="export-results" class="export-button" type="button" disabled>Export Selected Data</button>
+          </div>
         </div>
         <div class="map-layout layers-collapsed" id="map-layout">
           <button id="layer-toggle" class="filter-edge" type="button" aria-label="Show filters"
@@ -1061,7 +1166,8 @@
         "09": "Eastern",
         "10": "Alaska"
       };
-      const map = L.map("map-view").fitBounds([[24, -126], [50, -66]]);
+      const lower48Bounds = [[24, -125], [50, -66]];
+      const map = L.map("map-view").fitBounds(lower48Bounds);
       const mapLayout = document.getElementById("map-layout");
       const samplingLocations = document.getElementById("sampling-locations");
       const layerToggle = document.getElementById("layer-toggle");
@@ -1141,7 +1247,7 @@
       let areaResultsLoading = false;
       let areaResultsError = false;
       let forestRequest = 0;
-      let fitFullExtentOnLoad = true;
+      let fitFullExtentWhenAvailable = false;
       let lastSpeciesExtentKey = "";
 
       const basemaps = {
@@ -1591,7 +1697,7 @@
       function fitFullSampleExtent() {
         const records = allBaseFeatures || baseFeatures;
         if (!records || !records.length) {
-          fitFullExtentOnLoad = true;
+          fitFullExtentWhenAvailable = true;
           return;
         }
         const points = records.map(function (record) {
@@ -1606,11 +1712,11 @@
             : null;
         }).filter(Boolean);
         if (!points.length) {
-          fitFullExtentOnLoad = true;
+          fitFullExtentWhenAvailable = true;
           return;
         }
         map.fitBounds(L.latLngBounds(points), { padding: [24, 24], maxZoom: 6 });
-        fitFullExtentOnLoad = false;
+        fitFullExtentWhenAvailable = false;
       }
 
       function pointInRing(point, ring) {
@@ -2331,17 +2437,19 @@
           : baseFeatures;
         const visibleCount = filteredRecords(visibleRecords).length;
         const areaFiltered = Boolean(hucFilter.value || activeArea);
-        status.hidden = !selected.length && !areaFiltered;
+        const loadedCount = (allBaseFeatures || baseFeatures).length.toLocaleString();
+        const loadedStatus = loadedCount + " eDNA sampling locations loaded.";
         status.dataset.state = "";
-        if (status.hidden) {
-          status.textContent = "";
+        if (!selected.length && !areaFiltered) {
+          status.textContent = loadedStatus;
           return;
         }
-        status.textContent = selected.length
+        const filterStatus = selected.length
           ? visibleCount.toLocaleString() + (areaFiltered
             ? " individual sample records with selected results in the area; outside-area records are not counted. Zoom in to separate overlapping samples."
             : " individual sample records with selected results shown; overlapping points fan apart at zoom level 12 or higher.")
           : visibleCount.toLocaleString() + " sampling locations in the area; outside-area locations are not counted.";
+        status.textContent = loadedStatus + " " + filterStatus;
       }
 
       function updateForestLegend() {
@@ -2803,7 +2911,7 @@
           });
           resultFeatures = Array.from(mergedResults.values());
           areaResultsLoading = false;
-          if (fitFullExtentOnLoad && !hucFilter.value && !activeArea) {
+          if (fitFullExtentWhenAvailable && !hucFilter.value && !activeArea) {
             fitFullSampleExtent();
           }
           renderHucOptions();

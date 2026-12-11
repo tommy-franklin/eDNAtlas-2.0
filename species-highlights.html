@@ -14,7 +14,7 @@
   </head>
   <body class="content-page">
     <a class="skip-link" href="#main">Skip to content</a>
-    <header class="page-hero">
+    <header class="site-header">
       <div class="agency-brand" aria-label="USDA Forest Service and National Genomics Center">
         <div class="agency-identity-group" aria-label="USDA Forest Service">
           <a class="agency-logo-link" href="https://www.usda.gov/" aria-label="USDA">
@@ -40,12 +40,13 @@
         </div>
       </div>
       <nav class="site-nav" aria-label="Main navigation">
-        <a href="index.html">Map</a>
+        <a href="index.html">Home</a>
+        <a href="explore.html">Explore Data</a>
+        <a href="species-highlights.html" aria-current="page">Species</a>
+        <a href="project-highlights.html">Projects</a>
+        <a href="resources.html">Resources</a>
         <a href="about.html">About</a>
-        <a href="project-highlights.html">Project highlights</a>
-        <a href="species-highlights.html" aria-current="page">Species highlights</a>
         <a href="contact.html">Contact</a>
-        <a href="citations.html">Citations &amp; references</a>
       </nav>
       <p class="page-eyebrow">Species · sampling · conservation</p>
       <h1>Species highlights</h1>
@@ -57,6 +58,12 @@
     </header>
 
     <main id="main" class="page-main">
+      <nav class="page-jump" aria-label="Featured species">
+        <a href="#bull-trout">Bull Trout</a>
+        <a href="#brook-trout">Brook Trout</a>
+        <a href="#pacific-lamprey">Pacific Lamprey</a>
+        <a href="#selection-title">How these species were selected</a>
+      </nav>
       <section class="page-section" aria-labelledby="selection-title">
         <h2 id="selection-title">How these species were selected</h2>
         <p>
@@ -72,21 +79,21 @@
       </section>
 
       <section class="page-section highlight-grid" aria-label="Featured species">
-        <article class="highlight-card">
-          <div>
+        <article class="highlight-card" id="bull-trout" aria-labelledby="bull-trout-title">
+          <figure class="highlight-figure">
             <img
               class="species-photo"
               src="assets/images/species/bull-trout.jpg"
               alt="Bull trout and sockeye salmon in a stream"
               loading="lazy"
             >
-            <p class="image-credit">
+            <figcaption class="image-credit">
               Photo: USFWS/R. Tabor. Public domain.
               <a href="https://commons.wikimedia.org/wiki/File:Bull_trout_and_sockeye_salmon.png">Image source and rights</a>.
-            </p>
-          </div>
+            </figcaption>
+          </figure>
           <div class="highlight-copy">
-            <h2>Bull Trout <em>(Salvelinus confluentus)</em></h2>
+            <h2 id="bull-trout-title">Bull Trout <em>(Salvelinus confluentus)</em></h2>
             <p class="analysis-count">11,473 result records · BULL</p>
             <h3>Why it matters</h3>
             <p>
@@ -115,7 +122,10 @@
             </p>
           </div>
           <div class="species-map-panel">
-            <h3>Bull Trout eDNAtlas sample results</h3>
+            <div class="section-actions">
+              <h3>Bull Trout eDNAtlas sample results</h3>
+              <a class="page-action" href="explore.html?species=BULL">Explore Bull Trout data</a>
+            </div>
             <div class="species-map" id="map-bull-trout" data-species="BULL" role="region" aria-label="Map of Bull Trout eDNA results"></div>
             <p class="species-map-status" id="status-bull-trout" role="status" aria-live="polite">Loading Bull Trout results…</p>
             <p class="map-legend" aria-label="Map legend">
@@ -126,21 +136,21 @@
           </div>
         </article>
 
-        <article class="highlight-card">
-          <div>
+        <article class="highlight-card" id="brook-trout" aria-labelledby="brook-trout-title">
+          <figure class="highlight-figure">
             <img
               class="species-photo"
               src="assets/images/species/brook-trout.jpg"
               alt="Brook trout from Seneca Creek, West Virginia"
               loading="lazy"
             >
-            <p class="image-credit">
+            <figcaption class="image-credit">
               Photo: Ryan Hagerty/USFWS. Public domain.
               <a href="https://commons.wikimedia.org/wiki/File:Brook_trout_Seneca_Creek_West_Virginia.png">Image source and rights</a>.
-            </p>
-          </div>
+            </figcaption>
+          </figure>
           <div class="highlight-copy">
-            <h2>Brook Trout <em>(Salvelinus fontinalis)</em></h2>
+            <h2 id="brook-trout-title">Brook Trout <em>(Salvelinus fontinalis)</em></h2>
             <p class="analysis-count">5,934 result records · BRKT</p>
             <h3>Why it matters</h3>
             <p>
@@ -170,7 +180,10 @@
             </p>
           </div>
           <div class="species-map-panel">
-            <h3>Brook Trout eDNAtlas sample results</h3>
+            <div class="section-actions">
+              <h3>Brook Trout eDNAtlas sample results</h3>
+              <a class="page-action" href="explore.html?species=BRKT">Explore Brook Trout data</a>
+            </div>
             <div class="species-map" id="map-brook-trout" data-species="BRKT" role="region" aria-label="Map of Brook Trout eDNA results"></div>
             <p class="species-map-status" id="status-brook-trout" role="status" aria-live="polite">Loading Brook Trout results…</p>
             <p class="map-legend" aria-label="Map legend">
@@ -181,21 +194,21 @@
           </div>
         </article>
 
-        <article class="highlight-card">
-          <div>
+        <article class="highlight-card" id="pacific-lamprey" aria-labelledby="pacific-lamprey-title">
+          <figure class="highlight-figure">
             <img
               class="species-photo"
               src="assets/images/species/pacific-lamprey.jpg"
               alt="Pacific lamprey photographed by the U.S. Fish and Wildlife Service"
               loading="lazy"
             >
-            <p class="image-credit">
+            <figcaption class="image-credit">
               Photo: Matthew Patterson/USFWS. Public domain.
               <a href="https://commons.wikimedia.org/wiki/File:Entosphenus_tridentatus_FWS_20917.jpg">Image source and rights</a>.
-            </p>
-          </div>
+            </figcaption>
+          </figure>
           <div class="highlight-copy">
-            <h2>Pacific Lamprey <em>(Entosphenus tridentatus)</em></h2>
+            <h2 id="pacific-lamprey-title">Pacific Lamprey <em>(Entosphenus tridentatus)</em></h2>
             <p class="analysis-count">3,188 result records · PALA</p>
             <h3>Why it matters</h3>
             <p>
@@ -226,7 +239,10 @@
             </p>
           </div>
           <div class="species-map-panel">
-            <h3>Pacific Lamprey eDNAtlas sample results</h3>
+            <div class="section-actions">
+              <h3>Pacific Lamprey eDNAtlas sample results</h3>
+              <a class="page-action" href="explore.html?species=PALA">Explore Pacific Lamprey data</a>
+            </div>
             <div class="species-map" id="map-pacific-lamprey" data-species="PALA" role="region" aria-label="Map of Pacific Lamprey eDNA results"></div>
             <p class="species-map-status" id="status-pacific-lamprey" role="status" aria-live="polite">Loading Pacific Lamprey results…</p>
             <p class="map-legend" aria-label="Map legend">
@@ -238,24 +254,31 @@
         </article>
       </section>
 
-      <footer class="site-footer">
-        Explore all shared taxa and area filters on the
-        <a href="index.html">combined interactive map</a>. Data are served
-        live by the USDA Forest Service and may change.
-        <div class="agency-brand agency-brand-footer" aria-label="USDA Forest Service and National Genomics Center">
-          <a class="agency-logo-link" href="https://www.usda.gov/" aria-label="USDA">
-            <img src="assets/images/branding/usda-logo.svg" alt="USDA">
-          </a>
-          <a class="agency-logo-link forest-service-logo" href="https://www.fs.usda.gov/" aria-label="U.S. Forest Service">
-            <img src="assets/images/branding/forest-service-logo.svg" alt="U.S. Forest Service">
-          </a>
-          <a class="agency-logo-link ngc-logo-link" href="https://research.fs.usda.gov/rmrs/projects/ednatlas" aria-label="National Genomics Center for Wildlife and Fish Conservation">
-            <img src="assets/images/branding/ngc-logo.png" alt="National Genomics Center for Wildlife and Fish Conservation">
-          </a>
-          <span class="ngc-name">National Genomics Center for Wildlife and Fish Conservation</span>
-        </div>
-      </footer>
     </main>
+    <footer class="site-footer">
+      <nav class="site-footer-nav" aria-label="Footer navigation">
+        <a href="citations.html">Citations and references</a>
+        <a href="project-highlights.html">Project highlights</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+      <p>
+        Explore all shared taxa and area filters on the
+        <a href="explore.html">combined interactive map</a>. Data are served
+        live by the USDA Forest Service and may change.
+      </p>
+      <div class="agency-brand agency-brand-footer" aria-label="USDA Forest Service and National Genomics Center">
+        <a class="agency-logo-link" href="https://www.usda.gov/" aria-label="USDA">
+          <img src="assets/images/branding/usda-logo.svg" alt="USDA">
+        </a>
+        <a class="agency-logo-link forest-service-logo" href="https://www.fs.usda.gov/" aria-label="U.S. Forest Service">
+          <img src="assets/images/branding/forest-service-logo.svg" alt="U.S. Forest Service">
+        </a>
+        <a class="agency-logo-link ngc-logo-link" href="https://research.fs.usda.gov/rmrs/projects/ednatlas" aria-label="National Genomics Center for Wildlife and Fish Conservation">
+          <img src="assets/images/branding/ngc-logo.png" alt="National Genomics Center for Wildlife and Fish Conservation">
+        </a>
+        <span class="ngc-name">National Genomics Center for Wildlife and Fish Conservation</span>
+      </div>
+    </footer>
     <script
       src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
       integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="

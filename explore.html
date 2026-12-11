@@ -1,0 +1,3664 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#173b32">
+    <meta
+      name="description"
+      content="Explore aquatic environmental DNA sampling results from the USDA Forest Service eDNAtlas."
+    >
+    <title>Explore Data | eDNAtlas</title>
+    <link rel="stylesheet" href="pages.css">
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    >
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        height: 100%;
+        overflow: hidden;
+      }
+
+      body {
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+      }
+
+      .map-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.35rem 1.25rem;
+        padding: 0.5rem clamp(0.5rem, 2vw, 1.5rem);
+      }
+
+      .map-header .agency-brand,
+      .map-header .site-nav {
+        min-height: 0;
+        margin: 0;
+      }
+
+      .map-header .site-nav a {
+        padding: 0.35rem 0.55rem;
+      }
+
+      #main {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-height: 0;
+      }
+
+      .basemap-picker {
+        position: relative;
+        color: var(--site-ink);
+        font-size: 0.85rem;
+      }
+
+      .basemap-picker summary,
+      .basemap-options {
+        border: 1px solid var(--site-border);
+        border-radius: 0.45rem;
+        background: #fff;
+        box-shadow: 0 2px 8px rgb(23 59 50 / 18%);
+      }
+
+      .basemap-picker summary {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        min-height: 2.75rem;
+        padding: 0 0.65rem;
+        cursor: pointer;
+        font-weight: 650;
+        list-style: none;
+      }
+
+      .basemap-picker summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .basemap-picker[open] summary span {
+        transform: rotate(180deg);
+      }
+
+      .basemap-options {
+        position: absolute;
+        left: 0;
+        bottom: calc(100% + 0.35rem);
+        min-width: 9rem;
+        padding: 0.2rem;
+      }
+
+      .basemap-options button {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        min-height: 2.75rem;
+        padding: 0.25rem 0.55rem;
+        border: 0;
+        border-radius: 0.3rem;
+        background: #fff;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .basemap-options button:hover,
+      .basemap-options button[aria-pressed="true"] {
+        background: #edf4ee;
+      }
+
+      .basemap-options button[aria-pressed="true"]::after {
+        content: "✓";
+      }
+
+      .map-note {
+        margin-bottom: 0;
+        color: #52665c;
+        line-height: 1.55;
+      }
+
+      #map-layout [hidden] {
+        display: none !important;
+      }
+
+      .map-toolbar {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, min(33rem, 39%)) minmax(0, 1fr);
+        grid-template-areas: "help totals export";
+        align-items: center;
+        gap: 0.5rem 1rem;
+        padding: 0.65rem;
+        border-bottom: 1px solid var(--site-border);
+        background: #fff;
+      }
+
+      .toolbar-help,
+      .toolbar-export {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-width: 0;
+      }
+
+      .toolbar-help {
+        grid-area: help;
+      }
+
+      .dataset-snapshot {
+        grid-area: totals;
+      }
+
+      .toolbar-export {
+        grid-area: export;
+        justify-content: flex-end;
+      }
+
+      .toolbar-status {
+        min-width: 0;
+      }
+
+      #export-results {
+        flex: 0 0 auto;
+        justify-self: end;
+      }
+
+      .dataset-values {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.4rem;
+        margin: 0;
+      }
+
+      .dataset-values > div {
+        display: flex;
+        flex-direction: column-reverse;
+        justify-content: center;
+        text-align: center;
+      }
+
+      .dataset-values dt {
+        color: var(--site-muted);
+        font-size: 0.69rem;
+        line-height: 1.15;
+      }
+
+      .dataset-values dd {
+        margin: 0;
+        color: var(--site-ink);
+        font-size: 1rem;
+        font-weight: 750;
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+      }
+
+      @media (max-width: 1020px) {
+        .map-toolbar {
+          grid-template-columns: minmax(0, 1fr) auto;
+          grid-template-areas:
+            "help export"
+            "totals totals"
+            "status status";
+          column-gap: 0.4rem;
+        }
+
+        .toolbar-export {
+          display: contents;
+        }
+
+        #export-results {
+          grid-area: export;
+        }
+
+        .toolbar-status {
+          grid-area: status;
+        }
+      }
+
+      @media (max-width: 420px) {
+        .toolbar-help {
+          flex-wrap: wrap;
+          gap: 0.25rem;
+        }
+
+        .toolbar-help .panel-button,
+        #export-results {
+          padding-inline: 0.45rem;
+          font-size: 0.75rem;
+        }
+      }
+
+      .panel-button {
+        min-height: 2.65rem;
+        padding: 0.45rem 0.7rem;
+        border: 1px solid var(--site-border);
+        border-radius: 0.45rem;
+        color: var(--site-ink);
+        background: #fff;
+        font: inherit;
+        font-size: 0.85rem;
+        font-weight: 650;
+        cursor: pointer;
+      }
+
+      .panel-button:hover {
+        background: #f3f5ef;
+      }
+
+      .map-layout {
+        --filters-width: min(20vw, 18rem);
+        --sample-width: 0px;
+        position: relative;
+        isolation: isolate;
+        display: grid;
+        grid-template-columns: var(--filters-width) minmax(0, 1fr) var(--sample-width);
+        grid-template-areas: "filters map sample";
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+        background: #fff;
+      }
+
+      .filter-edge,
+      .summary-edge {
+        position: absolute;
+        z-index: 510;
+        top: 50%;
+        left: var(--filters-width);
+        display: grid;
+        width: 2rem;
+        height: 3.5rem;
+        align-content: center;
+        justify-items: center;
+        gap: 0.15rem;
+        padding: 0;
+        transform: translateY(-50%);
+        border: 1px solid var(--site-border);
+        border-left: 0;
+        border-radius: 0 0.7rem 0.7rem 0;
+        color: var(--site-ink);
+        background: #fff;
+        box-shadow: 0 3px 12px rgb(23 59 50 / 15%);
+        cursor: pointer;
+      }
+
+      .filter-edge:hover,
+      .summary-edge:hover {
+        background: #f3f5ef;
+      }
+
+      .filter-edge span,
+      .summary-edge span {
+        width: 0.5rem;
+        height: 0.5rem;
+        transform: rotate(225deg);
+        border-top: 2px solid currentColor;
+        border-right: 2px solid currentColor;
+      }
+
+      .layers-collapsed .filter-edge span,
+      .summary-dock:not(.summaries-collapsed) .summary-edge span {
+        transform: rotate(45deg);
+      }
+
+      .map-layout.layers-collapsed {
+        --filters-width: 0px;
+      }
+
+      .map-layout.sample-open {
+        --sample-width: clamp(19rem, 27vw, 24rem);
+      }
+
+      .layer-panel,
+      .sample-panel {
+        min-width: 0;
+        min-height: 0;
+        overflow: auto;
+        overscroll-behavior: contain;
+        background: #fff;
+      }
+
+      .layer-panel {
+        grid-area: filters;
+        border-right: 1px solid var(--site-border);
+      }
+
+      .sample-panel {
+        grid-area: sample;
+        border-left: 1px solid var(--site-border);
+      }
+
+      .panel-heading {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.6rem;
+        padding: 0.7rem 0.85rem;
+        border-bottom: 1px solid var(--site-border);
+        background: #fff;
+      }
+
+      .panel-heading h3 {
+        margin: 0;
+        font-size: 1rem;
+      }
+
+      .filter-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        padding: 0.65rem 0.75rem;
+      }
+
+      .filter-actions .clear-selection {
+        margin: 0;
+      }
+
+      .species-filter-status {
+        margin: 0.4rem 0 0;
+        color: var(--site-muted);
+        font-size: 0.8rem;
+      }
+
+      .filter-section > summary {
+        padding: 0.75rem;
+        border-bottom: 1px solid var(--site-border);
+        font-weight: 650;
+        cursor: pointer;
+      }
+
+      .layer-section {
+        min-width: 0;
+        margin: 0;
+        padding: 0.75rem;
+        border: 0;
+        border-bottom: 1px solid #e3e8e1;
+      }
+
+      .layer-section legend {
+        float: left;
+        width: 100%;
+        margin-bottom: 0.55rem;
+        font-size: 0.9rem;
+        font-weight: 700;
+      }
+
+      .layer-section legend + * {
+        clear: both;
+      }
+
+      .species-options {
+        max-height: 15rem;
+        overflow: auto;
+      }
+
+      .taxon-group {
+        margin-bottom: 0.35rem;
+        padding: 0 0.35rem 0.45rem;
+        border-bottom: 1px solid #e3e8e1;
+      }
+
+      .taxon-heading {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        margin: 0 -0.1rem;
+        padding: 0.5rem 0.1rem 0.35rem;
+        color: #52665c;
+        background: #fff;
+        font-size: 0.76rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .layer-option {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.55rem;
+        padding: 0.35rem 0;
+        color: #344a40;
+        font-size: 0.84rem;
+        line-height: 1.35;
+      }
+
+      .layer-option input {
+        flex: 0 0 auto;
+        margin: 0.12rem 0 0;
+      }
+
+      .clear-selection {
+        margin: 0.75rem;
+        padding: 0.5rem 0.65rem;
+        border: 1px solid #c8d2c8;
+        border-radius: 0.4rem;
+        color: #285440;
+        background: #fff;
+        font: inherit;
+        font-size: 0.82rem;
+        cursor: pointer;
+      }
+
+      .clear-selection:hover {
+        background: #f3f5ef;
+      }
+
+      .clear-selection:disabled {
+        cursor: not-allowed;
+        opacity: 0.55;
+      }
+
+      .huc-filter {
+        padding: 0.75rem;
+        border-bottom: 1px solid #e3e8e1;
+      }
+
+      .huc-filter label {
+        display: block;
+        margin-bottom: 0.4rem;
+        font-size: 0.84rem;
+        font-weight: 700;
+      }
+
+      .huc-filter input {
+        width: 100%;
+        padding: 0.6rem 0.65rem;
+        border: 1px solid #c8d2c8;
+        border-radius: 0.4rem;
+        color: #173b32;
+        font: inherit;
+        font-size: 0.82rem;
+      }
+
+      .huc-filter select {
+        width: 100%;
+        padding: 0.6rem 0.65rem;
+        border: 1px solid #c8d2c8;
+        border-radius: 0.4rem;
+        color: #173b32;
+        background: #fff;
+        font: inherit;
+        font-size: 0.82rem;
+      }
+
+      .huc-filter p {
+        margin: 0.4rem 0 0;
+        color: #64776c;
+        font-size: 0.74rem;
+        line-height: 1.4;
+      }
+
+      .map-stage {
+        --summary-width: min(19rem, calc(100% - 5rem));
+      }
+
+      .summary-dock {
+        position: absolute;
+        z-index: 450;
+        top: 0;
+        right: 0;
+        width: var(--summary-width);
+        display: flex;
+        flex-direction: column;
+        max-height: 100%;
+      }
+
+      .summary-dock.summaries-collapsed {
+        top: 50%;
+        width: 0;
+      }
+
+      .summary-edge {
+        right: 100%;
+        left: auto;
+        border-right: 0;
+        border-left: 1px solid var(--site-border);
+        border-radius: 0.7rem 0 0 0.7rem;
+      }
+
+      .map-summaries {
+        min-height: 0;
+        overflow: auto;
+        overscroll-behavior: contain;
+        border-left: 1px solid var(--site-border);
+        border-bottom: 1px solid var(--site-border);
+        background: #fff;
+        box-shadow: 0 4px 16px rgb(23 59 50 / 12%);
+      }
+
+      .map-stage.summaries-open .leaflet-bottom.leaflet-right {
+        right: var(--summary-width);
+        max-width: calc(100% - var(--summary-width));
+      }
+
+      .results-legend {
+        padding: 0.75rem 0.9rem;
+      }
+
+      .results-legend + .results-legend {
+        border-top: 1px solid var(--site-border);
+      }
+
+      .results-legend h3 {
+        margin: 0 0 0.65rem;
+        font-size: 1rem;
+      }
+
+      .results-legend > p {
+        margin: 0 0 0.75rem;
+        color: #52665c;
+        font-size: 0.84rem;
+        line-height: 1.5;
+      }
+
+      .species-summary {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: center;
+        gap: 0.55rem 1rem;
+        padding: 0.55rem 0;
+        border-top: 1px solid #e3e8e1;
+        font-size: 0.84rem;
+      }
+
+      .species-summary-name {
+        grid-column: 1 / -1;
+        font-weight: 700;
+      }
+
+      button.species-summary-name {
+        justify-self: start;
+        padding: 0;
+        border: 0;
+        color: #17684f;
+        background: none;
+        font: inherit;
+        font-weight: 700;
+        text-align: left;
+        text-decoration: underline;
+        text-underline-offset: 0.15em;
+        cursor: pointer;
+      }
+
+      button.species-summary-name:hover {
+        color: #0c4938;
+      }
+
+      button.species-summary-name:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
+
+      .legend-key {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        overflow-wrap: anywhere;
+      }
+
+      .legend-swatch {
+        display: inline-block;
+        width: 0.75rem;
+        height: 0.75rem;
+        flex: 0 0 auto;
+        border: 1px solid rgb(0 0 0 / 25%);
+        border-radius: 50%;
+      }
+
+      .legend-loading {
+        color: #52665c;
+      }
+
+      .forest-summary {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 0.35rem 0.7rem;
+        margin: 0;
+        font-size: 0.86rem;
+      }
+
+      .forest-summary dd {
+        margin: 0;
+        text-align: right;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+
+      #results-legend #results-legend-note {
+        margin: 0.65rem 0 0;
+      }
+
+      .export-button {
+        display: block;
+        margin: 0;
+        padding: 0.55rem 0.8rem;
+        border: 1px solid #17684f;
+        border-radius: 0.4rem;
+        color: #fff;
+        background: #17684f;
+        font: inherit;
+        font-size: 0.84rem;
+        font-weight: 650;
+        cursor: pointer;
+      }
+
+      .export-button:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+
+      .export-button:hover:enabled {
+        background: #0c4938;
+      }
+
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      .sample-content {
+        padding: 0.85rem;
+        overflow-wrap: anywhere;
+        color: #243b31;
+        font-family: inherit;
+        line-height: 1.45;
+      }
+
+      .sample-content label,
+      .sample-content select {
+        display: block;
+        max-width: 100%;
+        margin-bottom: 0.45rem;
+        font: inherit;
+      }
+
+      .sample-content select {
+        width: 100%;
+        padding: 0.45rem;
+        border: 1px solid var(--site-border);
+        border-radius: 0.35rem;
+        color: var(--site-ink);
+        background: #fff;
+      }
+
+      .sample-content h4 {
+        margin: 0.8rem 0 0.35rem;
+        font-size: 0.86rem;
+      }
+
+      .sample-content p {
+        margin: 0.35rem 0;
+      }
+
+      .sample-details {
+        display: grid;
+        grid-template-columns: minmax(6rem, auto) 1fr;
+        gap: 0.2rem 0.65rem;
+        margin: 0.55rem 0 0;
+        font-size: 0.8rem;
+      }
+
+      .sample-details dt {
+        color: #52665c;
+        font-weight: 650;
+      }
+
+      .sample-details dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+      }
+
+      .sample-assays {
+        grid-template-columns: minmax(0, 1fr) minmax(6rem, max-content);
+        row-gap: 0.5rem;
+      }
+
+      .sample-warning {
+        color: #8d2b20;
+      }
+
+      .map-stage {
+        position: relative;
+        grid-area: map;
+        min-width: 0;
+        min-height: 0;
+      }
+
+      #map-view {
+        position: absolute;
+        z-index: 0;
+        inset: 0;
+      }
+
+      .leaflet-tooltip.sample-hover {
+        box-sizing: border-box;
+        width: max-content;
+        min-width: 0;
+        max-width: min(20rem, 75vw);
+        max-height: min(17rem, 45vh);
+        overflow: auto;
+        overscroll-behavior: contain;
+        padding: 0.55rem 0.7rem;
+        border-radius: 0.65rem;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+
+      .sample-hover strong,
+      .sample-hover code {
+        display: block;
+      }
+
+      .sample-hover strong {
+        margin-bottom: 0.2rem;
+      }
+
+      #map-view.leaflet-container {
+        font-family: inherit;
+      }
+
+      .map-note {
+        padding: 0.8rem 1rem;
+        border-top: 1px solid #e3e8e1;
+        font-size: 0.88rem;
+      }
+
+      #map-status {
+        margin: 0;
+        color: #52665c;
+        font-size: 0.85rem;
+      }
+
+      #map-status[data-state="error"] {
+        color: #8d2b20;
+      }
+
+      #forest-status[data-state="error"] {
+        color: #8d2b20;
+      }
+
+      @media (max-width: 740px) {
+        .map-header .agency-name,
+        .map-header .agency-divider {
+          display: none;
+        }
+
+        .map-header .agency-logo-link {
+          height: 2.25rem;
+        }
+
+        .map-header .agency-logo-link img {
+          height: 1.8rem;
+        }
+
+      }
+
+      @media (max-width: 1050px) {
+        .map-layout {
+          --mobile-filter-width: min(19rem, calc(100% - 4rem));
+        }
+
+        .filter-edge {
+          left: calc(var(--mobile-filter-width) + 0.6rem);
+        }
+
+        .layers-collapsed .filter-edge {
+          left: 0;
+        }
+
+        .map-layout,
+        .map-layout.layers-collapsed,
+        .map-layout.sample-open {
+          grid-template-areas: "map";
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .layer-panel,
+        .sample-panel {
+          position: absolute;
+          z-index: 500;
+          border: 1px solid var(--site-border);
+          border-radius: 0.65rem;
+          box-shadow: 0 6px 18px rgb(23 59 50 / 16%);
+        }
+
+        .layer-panel {
+          top: 0.6rem;
+          left: 0.6rem;
+          bottom: 2.75rem;
+          width: var(--mobile-filter-width);
+        }
+
+        .map-stage {
+          --summary-width: min(18rem, 70%);
+        }
+
+        .sample-panel {
+          right: 0.6rem;
+          bottom: 2.75rem;
+          left: 0.6rem;
+          max-height: 46%;
+        }
+      }
+
+    </style>
+  </head>
+  <body class="map-page">
+    <a class="skip-link" href="#main">Skip to map and data</a>
+    <header class="site-header map-header">
+      <div class="agency-brand" aria-label="USDA Forest Service and National Genomics Center">
+        <div class="agency-identity-group" aria-label="USDA Forest Service">
+          <a class="agency-logo-link" href="https://www.usda.gov/" aria-label="USDA">
+            <img src="assets/images/branding/usda-logo.svg" alt="USDA">
+          </a>
+          <a class="agency-logo-link forest-service-logo" href="https://www.fs.usda.gov/" aria-label="U.S. Forest Service">
+            <img src="assets/images/branding/forest-service-logo.svg" alt="U.S. Forest Service">
+          </a>
+          <div class="agency-name">
+            <strong>Forest Service</strong>
+            <span>U.S. Department of Agriculture</span>
+          </div>
+        </div>
+        <span class="agency-divider" aria-hidden="true"></span>
+        <div class="agency-identity-group" aria-label="National Genomics Center for Wildlife and Fish Conservation">
+          <a class="agency-logo-link ngc-logo-link" href="https://research.fs.usda.gov/rmrs/projects/ednatlas" aria-label="National Genomics Center for Wildlife and Fish Conservation">
+            <img src="assets/images/branding/ngc-logo.png" alt="National Genomics Center for Wildlife and Fish Conservation">
+          </a>
+          <div class="agency-name">
+            <strong>National Genomics Center</strong>
+            <span>for Wildlife and Fish Conservation</span>
+          </div>
+        </div>
+      </div>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="explore.html" aria-current="page">Explore Data</a>
+        <a href="species-highlights.html">Species</a>
+        <a href="project-highlights.html">Projects</a>
+        <a href="resources.html">Resources</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+      <h1 class="visually-hidden">Explore Data</h1>
+    </header>
+
+    <main id="main">
+        <div class="map-toolbar">
+          <div class="toolbar-help">
+            <button id="map-help" class="panel-button" type="button" aria-haspopup="dialog">Map Help</button>
+            <button id="map-disclaimer" class="panel-button" type="button" aria-haspopup="dialog">Data Disclaimer</button>
+          </div>
+          <div class="dataset-snapshot" id="dataset-totals-strip" role="group" aria-label="Dataset totals">
+            <dl class="dataset-values">
+              <div><dt>eDNA samples</dt><dd>33,472</dd></div>
+              <div><dt>Species analyses</dt><dd>43,572</dd></div>
+              <div><dt>Species</dt><dd>101</dd></div>
+              <div><dt>National Forests &amp; Grasslands</dt><dd>74</dd></div>
+            </dl>
+          </div>
+          <div class="toolbar-export">
+            <div class="toolbar-status">
+              <p id="map-status" role="status" aria-live="polite">Loading western and East/Great Plains data services…</p>
+              <button id="retry-results" class="panel-button" type="button" hidden>Retry loading data</button>
+            </div>
+            <button id="export-results" class="export-button" type="button" disabled>Export Selected Data</button>
+          </div>
+        </div>
+        <div class="map-layout layers-collapsed" id="map-layout">
+          <button id="layer-toggle" class="filter-edge" type="button" aria-label="Show filters"
+            title="Show filters" aria-controls="layer-panel-content" aria-expanded="false">
+            <span aria-hidden="true"></span><span aria-hidden="true"></span>
+          </button>
+          <aside class="layer-panel" id="layer-panel-content" aria-labelledby="layer-panel-title" hidden>
+            <div class="panel-heading">
+              <h3 id="layer-panel-title">Filters and layers</h3>
+              <button id="reset-filters" class="panel-button" type="button">Reset filters</button>
+            </div>
+            <details class="filter-section" open>
+              <summary>Species</summary>
+              <div class="huc-filter">
+                <label for="species-search">Search by species name or code</label>
+                <input id="species-search" type="search" aria-controls="species-list">
+                <p id="species-filter-status" class="species-filter-status" role="status"></p>
+              </div>
+              <fieldset class="layer-section">
+                <legend>Species results <span id="species-count"></span></legend>
+                <div id="species-list" class="species-options"></div>
+              </fieldset>
+              <div class="filter-actions">
+                <button id="clear-species" class="clear-selection" type="button">Clear species selections</button>
+              </div>
+            </details>
+            <details class="filter-section" open>
+              <summary>Geographic area</summary>
+              <div class="huc-filter">
+                <label for="huc-filter">Filter by HUC8 watershed</label>
+                <select id="huc-filter">
+                  <option value="">All HUC8 watersheds</option>
+                </select>
+              </div>
+              <div class="huc-filter">
+                <label for="forest-filter">Filter by National Forest, Grassland, or Region</label>
+                <select id="forest-filter">
+                  <option value="">All Forests, Grasslands, and Regions</option>
+                </select>
+                <p>Choose either a HUC8 watershed or a Forest Service unit/region at a time.</p>
+              </div>
+              <div class="filter-actions">
+                <button id="clear-area" class="clear-selection" type="button" disabled>Clear area selections</button>
+              </div>
+              <div id="forest-status" class="map-note" role="status" aria-live="polite" hidden></div>
+            </details>
+            <details class="filter-section" open>
+              <summary>Map layers</summary>
+              <div class="layer-section">
+                <label class="layer-option">
+                  <input id="sampling-locations" type="checkbox" checked>
+                  <span>eDNA sampling location</span>
+                </label>
+                <label class="layer-option">
+                  <input id="forest-boundaries" type="checkbox" checked>
+                  <span>USFS forest and regional boundaries</span>
+                </label>
+              </div>
+            </details>
+          </aside>
+          <div class="map-stage">
+            <div
+              id="map-view"
+              role="region"
+              aria-label="Interactive map of eDNAtlas western, eastern, and Great Plains results"
+            ></div>
+            <details class="basemap-picker" id="basemap-picker" hidden>
+              <summary>Basemap <span aria-hidden="true">▴</span></summary>
+              <div class="basemap-options" role="group" aria-label="Basemap choices">
+                <button type="button" data-basemap="standard" aria-pressed="false">Standard</button>
+                <button type="button" data-basemap="topographic" aria-pressed="true">Topographic</button>
+                <button type="button" data-basemap="satellite" aria-pressed="false">Satellite</button>
+              </div>
+            </details>
+            <div class="summary-dock" id="summary-dock" hidden>
+              <button id="summary-toggle" class="summary-edge" type="button"
+                aria-label="Hide results summaries" aria-expanded="true" aria-controls="map-summaries"
+                title="Hide results summaries">
+                <span aria-hidden="true"></span><span aria-hidden="true"></span>
+              </button>
+              <div class="map-summaries" id="map-summaries" role="region" aria-label="Map results summaries" tabindex="0">
+                <section id="forest-legend" class="results-legend" aria-live="polite" hidden>
+                  <h3 id="forest-legend-title">Selected area</h3>
+                  <dl id="forest-summary" class="forest-summary">
+                    <dt>eDNA samples</dt><dd id="area-sample-count"></dd>
+                    <dt>eDNA analyses</dt><dd id="area-analysis-count"></dd>
+                    <dt>Species</dt><dd id="area-species-count"></dd>
+                  </dl>
+                </section>
+                <section id="results-legend" class="results-legend" aria-live="polite" hidden>
+                  <h3 id="results-legend-title">Selected species results</h3>
+                  <div id="results-summary"></div>
+                  <p id="results-legend-note"></p>
+                </section>
+              </div>
+            </div>
+          </div>
+          <aside class="sample-panel" id="sample-panel" aria-labelledby="sample-panel-title" hidden>
+            <div class="panel-heading">
+              <h3 id="sample-panel-title" tabindex="-1">Sample details</h3>
+              <button id="close-sample" class="panel-button" type="button">Close<span class="visually-hidden"> sample details</span></button>
+            </div>
+            <p id="sample-announcement" class="visually-hidden" role="status"></p>
+            <div id="sample-content" class="sample-content"></div>
+          </aside>
+        </div>
+    </main>
+
+    <dialog id="map-help-dialog" class="welcome-dialog" aria-labelledby="map-help-title">
+      <div class="welcome-dialog-header">
+        <h2 id="map-help-title">Using and interpreting eDNAtlas data</h2>
+        <form method="dialog">
+          <button class="welcome-close" type="submit" aria-label="Close map help">×</button>
+        </form>
+      </div>
+      <p>Click a map point at any zoom to view details. With the map focused, press Enter to
+        inspect its center. Hover over a point at zoom 10 or closer for a quick look at its eDNA results.</p>
+      <p>At zoom 12 or closer, overlapping points fan apart. Selecting a species zooms to its
+        samples unless an area filter is active. Clearing the area fits any selected species, or
+        returns to the full extent when no species are selected.</p>
+      <p><a href="#map-disclaimer" id="help-disclaimer">Read the Data Disclaimer</a></p>
+      <p>
+        Sample results are queried from the USDA Forest Service and may take a moment to load.
+        <a href="https://apps.fs.usda.gov/fsgisx02/rest/services/rmrs/RMRSAWAE_Aquatic_eDNAtlas_West_Results/MapServer">Western service</a>
+        ·
+        <a href="https://apps.fs.usda.gov/fsgisx02/rest/services/rmrs/RMRSAWAE_Aquatic_eDNAtlas_East_Plains_Results/MapServer">East and Great Plains service</a>
+        ·
+        <a href="https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_ForestSystemBoundaries_01/MapServer">USFS administrative forest boundaries</a>
+        ·
+        <a href="https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer">USGS watershed boundaries</a>
+      </p>
+      <p><a href="resources.html">View data sources, downloads, and citations</a></p>
+    </dialog>
+    <dialog id="data-disclaimer" class="welcome-dialog" aria-labelledby="data-disclaimer-title">
+      <h2 id="data-disclaimer-title">Data Disclaimer</h2>
+      <p>
+        <strong>Before using results for management decisions:</strong> download
+        and review the source data, metadata, sampling design, and limitations.
+        A detection or non-detection alone is not a complete assessment of
+        species presence or absence.
+      </p>
+      <div class="welcome-links">
+        <a href="https://doi.org/10.2737/RDS-2018-0010" target="_blank" rel="noopener noreferrer">
+          Download source data and metadata
+        </a>
+        <a href="about.html#interpret-title">How to interpret eDNA results</a>
+      </div>
+      <p class="dialog-disclaimer">
+        This is an independent visualization of public Forest Service data,
+        not an official Forest Service map or data release.
+      </p>
+      <form method="dialog">
+        <button class="welcome-continue" type="submit" value="acknowledged" autofocus>Continue to Map</button>
+      </form>
+    </dialog>
+    <script>
+      const mapHelp = document.getElementById("map-help-dialog");
+      const disclaimer = document.getElementById("data-disclaimer");
+      const disclaimerTrigger = document.getElementById("map-disclaimer");
+      // Increment the version when the interpretation notice changes.
+      const disclaimerVersion = "ednatlas-data-disclaimer-v2";
+      let requiresAcknowledgement = true;
+      try {
+        requiresAcknowledgement = localStorage.getItem(disclaimerVersion) !== "acknowledged";
+      } catch {
+        // Continue to offer acknowledgement when browser storage is unavailable.
+      }
+
+      document.getElementById("map-help").addEventListener("click", function () {
+        mapHelp.showModal();
+      });
+      disclaimerTrigger.addEventListener("click", function () {
+        disclaimer.showModal();
+      });
+      document.getElementById("help-disclaimer").addEventListener("click", function (event) {
+        event.preventDefault();
+        mapHelp.close();
+        disclaimerTrigger.focus();
+        disclaimer.showModal();
+      });
+      disclaimer.addEventListener("cancel", function (event) {
+        if (requiresAcknowledgement) {
+          event.preventDefault();
+        }
+      });
+      disclaimer.addEventListener("close", function () {
+        if (disclaimer.returnValue === "acknowledged" && requiresAcknowledgement) {
+          requiresAcknowledgement = false;
+          try {
+            localStorage.setItem(disclaimerVersion, "acknowledged");
+          } catch {
+            // The current page is still usable when browser storage is blocked.
+          }
+          const mapView = document.querySelector("#map-view[tabindex]");
+          (mapView || disclaimerTrigger).focus({ preventScroll: true });
+        }
+      });
+      if (requiresAcknowledgement) {
+        disclaimer.showModal();
+      }
+    </script>
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script src="https://unpkg.com/esri-leaflet@3.0.15/dist/esri-leaflet.js"></script>
+    <script>
+      const services = [
+        {
+          key: "west",
+          regionName: "West",
+          title: "Western results (2024)",
+          url: "https://apps.fs.usda.gov/fsgisx02/rest/services/rmrs/RMRSAWAE_Aquatic_eDNAtlas_West_Results/MapServer"
+        },
+        {
+          key: "east",
+          regionName: "East/Great Plains",
+          title: "East and Great Plains results (2024)",
+          url: "https://apps.fs.usda.gov/fsgisx02/rest/services/rmrs/RMRSAWAE_Aquatic_eDNAtlas_East_Plains_Results/MapServer"
+        }
+      ];
+      const forestService = {
+        url: "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_ForestSystemBoundaries_01/MapServer",
+        layerId: 0
+      };
+      const hucService = {
+        url: "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer",
+        huc4LayerId: 2
+      };
+      const regionService = {
+        url: "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RegionBoundaries_01/MapServer",
+        layerId: 0
+      };
+      const regionNames = {
+        "01": "Northern",
+        "02": "Rocky Mountain",
+        "03": "Southwestern",
+        "04": "Intermountain",
+        "05": "Pacific Southwest",
+        "06": "Pacific Northwest",
+        "08": "Southern",
+        "09": "Eastern",
+        "10": "Alaska"
+      };
+      const lower48Bounds = [[24, -125], [50, -66]];
+      const map = L.map("map-view").fitBounds(lower48Bounds);
+      const openingZoom = map.getZoom();
+      const mapLayout = document.getElementById("map-layout");
+      const samplingLocations = document.getElementById("sampling-locations");
+      const layerToggle = document.getElementById("layer-toggle");
+      const summaryDock = document.getElementById("summary-dock");
+      const summaryToggle = document.getElementById("summary-toggle");
+      const mapSummaries = document.getElementById("map-summaries");
+      const layerPanel = document.getElementById("layer-panel-content");
+      const speciesSearch = document.getElementById("species-search");
+      const speciesFilterStatus = document.getElementById("species-filter-status");
+      const samplePanel = document.getElementById("sample-panel");
+      const sampleContent = document.getElementById("sample-content");
+      const sampleAnnouncement = document.getElementById("sample-announcement");
+      const narrowLayout = window.matchMedia("(max-width: 1050px)");
+      const countryShadePane = map.createPane("countryShadePane");
+      countryShadePane.style.zIndex = "250";
+      countryShadePane.style.pointerEvents = "none";
+      const areaShadePane = map.createPane("areaShadePane");
+      areaShadePane.style.zIndex = "410";
+      const areaBoundaryPane = map.createPane("areaBoundaryPane");
+      areaBoundaryPane.style.zIndex = "420";
+      const sampleCanvasPane = map.createPane("sampleCanvasPane");
+      sampleCanvasPane.style.zIndex = "450";
+      const status = document.getElementById("map-status");
+      const retryResults = document.getElementById("retry-results");
+      const exportResults = document.getElementById("export-results");
+      const hucFilter = document.getElementById("huc-filter");
+      const forestFilter = document.getElementById("forest-filter");
+      const clearAreaButton = document.getElementById("clear-area");
+      const speciesList = document.getElementById("species-list");
+      const speciesCount = document.getElementById("species-count");
+      const resultsLegend = document.getElementById("results-legend");
+      const resultsLegendTitle = document.getElementById("results-legend-title");
+      const resultsLegendNote = document.getElementById("results-legend-note");
+      const resultsSummary = document.getElementById("results-summary");
+      const forestLegend = document.getElementById("forest-legend");
+      const forestLegendTitle = document.getElementById("forest-legend-title");
+      const areaSampleCount = document.getElementById("area-sample-count");
+      const areaAnalysisCount = document.getElementById("area-analysis-count");
+      const areaSpeciesCount = document.getElementById("area-species-count");
+      const forestStatus = document.getElementById("forest-status");
+      const serviceStates = [];
+      const speciesByCode = new Map();
+      const selectedSpecies = new Set();
+      const DETECTED_COLOR = "#1677d2";
+      const NOT_DETECTED_COLOR = "#263238";
+      const IN_PROGRESS_COLOR = "#e68613";
+      const resultColors = [
+        "#1677d2", "#7c3aed", "#16a34a", "#db2777", "#0891b2",
+        "#4f46e5", "#0d9488", "#c026d3", "#65a30d"
+      ];
+      const markerCanvas = document.createElement("canvas");
+      markerCanvas.setAttribute("aria-hidden", "true");
+      markerCanvas.classList.add("leaflet-zoom-animated");
+      markerCanvas.style.cssText = "position:absolute;pointer-events:none;";
+      markerCanvas.style.transformOrigin = "0 0";
+      sampleCanvasPane.appendChild(markerCanvas);
+      const markerContext = markerCanvas.getContext("2d");
+      let baseFeatures = [];
+      let allBaseFeatures = null;
+      let partialBaseFeatures = [];
+      let resultFeatures = [];
+      let visibleMarkers = [];
+      let refreshController = null;
+      let refreshSequence = 0;
+      let drawScheduled = false;
+      let identifyRequest = 0;
+      let selectedPoint = null;
+      let openSampleKey = "";
+      let keepSelectionInView = false;
+      let forestFeatures = [];
+      let regionFeatures = [];
+      let forestsInSelectedHuc = null;
+      let huc4Names = new Map();
+      let activeArea = null;
+      let activeAreaShade = null;
+      let activeAreaOutline = null;
+      let areaResultsLoading = false;
+      let areaResultsError = false;
+      let forestRequest = 0;
+      let fitFullExtentWhenAvailable = false;
+      let lastSpeciesExtentKey = "";
+
+      const basemaps = {
+        standard: L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 18,
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
+        }),
+        topographic: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}", {
+          maxZoom: 18,
+          attribution: 'Tiles &copy; <a href="https://www.arcgis.com/home/item.html?id=6e850093c837475e8c23d905ac43b7d0">Esri</a>, HERE, Garmin, USGS, OpenStreetMap contributors, and the GIS User Community'
+        }),
+        satellite: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+          maxZoom: 18,
+          attribution: 'Tiles &copy; <a href="https://www.arcgis.com/home/item.html?id=50c23e4987a44de4ab163e1baeab4a46">Esri</a>, Maxar, Earthstar Geographics, and the GIS User Community'
+        })
+      };
+      let activeBasemap = basemaps.topographic.addTo(map);
+      L.control.scale({ imperial: false }).addTo(map);
+
+      fetch("assets/maps/united-states.geojson")
+        .then(function (response) {
+          if (!response.ok) {
+            throw new Error("U.S. boundary request failed (" + response.status + ")");
+          }
+          return response.json();
+        })
+        .then(function (country) {
+          const latitudeLimit = 85.05112878;
+          const worldRing = [
+            [-900, -latitudeLimit], [900, -latitudeLimit],
+            [900, latitudeLimit], [-900, latitudeLimit], [-900, -latitudeLimit]
+          ];
+          // Match the wrapped copies of the basemap on either side of the dateline.
+          const boundaryRings = [-720, -360, 0, 360, 720].flatMap(function (offset) {
+            return country.geometry.coordinates.map(function (polygon) {
+              return polygon[0].map(function ([longitude, latitude]) {
+                return [longitude + offset, latitude];
+              });
+            });
+          });
+          L.geoJSON({
+            type: "Polygon",
+            coordinates: [worldRing, ...boundaryRings]
+          }, {
+            pane: "countryShadePane",
+            interactive: false,
+            style: { stroke: false, fillColor: "#50565a", fillOpacity: 0.26, fillRule: "evenodd" }
+          }).addTo(map);
+        })
+        .catch(function (error) {
+          console.warn("Unable to display the U.S. map shading:", error);
+        });
+
+      const basemapPicker = document.getElementById("basemap-picker");
+      const basemapSummary = basemapPicker.querySelector("summary");
+      const basemapButtons = basemapPicker.querySelectorAll("[data-basemap]");
+      const basemapControl = L.control({ position: "bottomleft" });
+      basemapControl.onAdd = function () {
+        basemapPicker.hidden = false;
+        L.DomEvent.disableClickPropagation(basemapPicker);
+        L.DomEvent.disableScrollPropagation(basemapPicker);
+        return basemapPicker;
+      };
+      basemapControl.addTo(map);
+      basemapButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+          const nextBasemap = basemaps[button.dataset.basemap];
+          if (nextBasemap !== activeBasemap) {
+            nextBasemap.addTo(map);
+            activeBasemap.remove();
+            activeBasemap = nextBasemap;
+            basemapButtons.forEach(function (option) {
+              option.setAttribute("aria-pressed", String(option === button));
+            });
+          }
+          basemapPicker.open = false;
+          basemapSummary.focus();
+        });
+      });
+      basemapPicker.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && basemapPicker.open) {
+          event.stopPropagation();
+          basemapPicker.open = false;
+          basemapSummary.focus();
+        }
+      });
+      const forestBoundaryLayer = L.esri.dynamicMapLayer({
+        url: forestService.url,
+        layers: [forestService.layerId],
+        opacity: 0.55,
+        useCors: true
+      }).addTo(map);
+      const regionBoundaryLayer = L.esri.dynamicMapLayer({
+        url: regionService.url,
+        layers: [regionService.layerId],
+        opacity: 0.4,
+        useCors: true
+      }).addTo(map);
+
+      async function loadService(service) {
+        const response = await fetch(service.url + "?f=pjson");
+        if (!response.ok) {
+          throw new Error(service.title + " returned HTTP " + response.status);
+        }
+
+        const metadata = await response.json();
+        if (metadata.error) {
+          throw new Error(service.title + ": " + metadata.error.message);
+        }
+
+        const featureLayers = metadata.layers.filter(function (layer) {
+          return layer.type === "Feature Layer";
+        });
+        const layersById = new Map(metadata.layers.map(function (layer) {
+          return [layer.id, layer];
+        }));
+        const sampleLayers = [];
+        const identifyLayerIds = [];
+
+        featureLayers.forEach(function (layer) {
+          if (/samples collected off the eDNAtlas 1-km grid/i.test(layer.name)) {
+            identifyLayerIds.push(layer.id);
+            sampleLayers.push({ id: layer.id, fields: new Set() });
+            return;
+          }
+          if (/sampling sites spaced at 1-km intervals/i.test(layer.name)) {
+            identifyLayerIds.push(layer.id);
+            sampleLayers.push({ id: layer.id, fields: new Set() });
+            return;
+          }
+
+          const parent = layersById.get(layer.parentLayerId);
+          const species = getSpecies(layer, parent);
+          if (species) {
+            let record = speciesByCode.get(species.code);
+            if (!record) {
+              record = { code: species.code, name: species.name, layers: [] };
+              speciesByCode.set(species.code, record);
+            } else if (record.name === record.code && species.name !== species.code) {
+              record.name = species.name;
+            }
+            record.layers.push({ serviceKey: service.key, layerId: layer.id });
+          }
+        });
+
+        await Promise.all(sampleLayers.map(async function (layer) {
+          const response = await fetch(service.url + "/" + layer.id + "?f=pjson");
+          if (!response.ok) {
+            throw new Error(service.title + " layer " + layer.id + " returned HTTP " + response.status);
+          }
+          const layerMetadata = await response.json();
+          if (layerMetadata.error) {
+            throw new Error(service.title + ": " + layerMetadata.error.message);
+          }
+          layer.fields = new Set((layerMetadata.fields || []).map(function (field) {
+            return field.name;
+          }));
+        }));
+
+        return {
+          service: service,
+          sampleLayers: sampleLayers,
+          identifyLayerIds: identifyLayerIds
+        };
+      }
+
+      function formatSpeciesName(name) {
+        // These proper names occur within common names in the public map services.
+        return name.toLowerCase()
+          .replace(/\b(?:snake river|new zealand|rio grande|rocky mountain|north american|dolly varden|coeur d['’]alene|california|oregon|idaho|mexican|pacific|olympic|yellowstone|lahontan|arctic)\b/g, function (properName) {
+            return properName.replace(/(^|[ '’])([a-z])/g, function (_, prefix, letter) {
+              return prefix + letter.toUpperCase();
+            }).replace(/D(['’])Alene/, "d$1Alene");
+          })
+          .replace(/^./, function (first) { return first.toUpperCase(); });
+      }
+
+      function getSpecies(layer, parent) {
+        const candidates = [parent && parent.name, layer.name].filter(Boolean);
+        let code = null;
+        for (const candidate of candidates) {
+          const matches = Array.from(candidate.matchAll(/\(([A-Z][A-Z0-9]{1,5})\)/g));
+          if (matches.length) {
+            code = matches[matches.length - 1][1];
+            break;
+          }
+        }
+        if (!code && parent) {
+          const prefixMatch = parent.name.match(/^([A-Z][A-Z0-9]{1,5})\s*[:—-]/);
+          code = prefixMatch && prefixMatch[1];
+        }
+        if (!code) {
+          return null;
+        }
+
+        let name = code;
+        for (const candidate of candidates) {
+          const match = candidate.match(new RegExp("\\(" + code + "\\)"));
+          if (match) {
+            const prefix = candidate.slice(0, match.index).replace(/[\s:—-]+$/, "").trim();
+            if (prefix) {
+              name = prefix;
+              break;
+            }
+          }
+        }
+        if (name === code && parent) {
+          const prefixMatch = parent.name.match(new RegExp("^" + code + "\\s*[:—-]\\s*(.+)$", "i"));
+          if (prefixMatch) {
+            name = prefixMatch[1].trim();
+          }
+        }
+        return { code: code, name: name === code ? code : formatSpeciesName(name) };
+      }
+
+      function speciesTaxon(record) {
+        const name = record.name.toLowerCase();
+        if (/(trout|salmon|sucker|chub|sculpin|catfish|carp|pupfish|lamprey|lampetra|minnow|bass|sunfish|grayling|burbot|darter|pike|killifish|pikeminnow|sauger|redhorse|walleye|sturgeon|eel|cottidae|salmonidae|cutthroat|spikedace)/.test(name)
+          || record.code === "DOVN" || record.code === "NOLS") {
+          return "Fishes";
+        }
+        if (/(frog|toad|salamander|newt|hellbender)/.test(name)) {
+          return "Amphibians";
+        }
+        if (/(floater|mussels?|snail|crayfish|shrimp|hornshell|pearshell)/.test(name)) {
+          return "Invertebrates";
+        }
+        if (/(beaver|marten|shrew|otter|fisher|bear|nutria)/.test(name)) {
+          return "Mammals";
+        }
+        if (/(duck|dipper)/.test(name)) {
+          return "Birds";
+        }
+        if (/(snake|turtle)/.test(name)) {
+          return "Reptiles";
+        }
+        if (/(fungus|ranavirus|syndrome)/.test(name)) {
+          return "Pathogens";
+        }
+        if (/hydrilla/.test(name)) {
+          return "Plants";
+        }
+        return "Other";
+      }
+
+      function renderSpeciesList() {
+        const records = Array.from(speciesByCode.values()).sort(function (a, b) {
+          return a.name.localeCompare(b.name);
+        });
+        const groups = new Map();
+        records.forEach(function (record) {
+          const taxon = speciesTaxon(record);
+          if (!groups.has(taxon)) {
+            groups.set(taxon, []);
+          }
+          groups.get(taxon).push(record);
+        });
+        const taxonOrder = ["Fishes", "Amphibians", "Invertebrates", "Mammals", "Birds", "Reptiles", "Pathogens", "Plants", "Other"];
+        speciesCount.textContent = "(" + records.length + ")";
+        taxonOrder.forEach(function (taxon) {
+          const members = groups.get(taxon);
+          if (!members || !members.length) {
+            return;
+          }
+          const group = document.createElement("section");
+          group.className = "taxon-group";
+          const heading = document.createElement("h4");
+          heading.className = "taxon-heading";
+          heading.textContent = taxon + " (" + members.length + ")";
+          group.appendChild(heading);
+          members.forEach(function (record) {
+            const label = document.createElement("label");
+            label.className = "layer-option species-option";
+            const checkbox = document.createElement("input");
+            checkbox.type = "checkbox";
+            checkbox.value = record.code;
+            checkbox.checked = selectedSpecies.has(record.code);
+            checkbox.addEventListener("change", function () {
+              if (checkbox.checked) {
+                selectedSpecies.add(record.code);
+              } else {
+                selectedSpecies.delete(record.code);
+              }
+              updateSpeciesSearch();
+              refreshMapFeatures();
+            });
+
+            const description = document.createElement("span");
+            const name = document.createElement("span");
+            name.textContent = record.name + " (" + record.code + ")";
+            description.append(name);
+            label.append(checkbox, description);
+            group.appendChild(label);
+          });
+          speciesList.appendChild(group);
+        });
+        updateSpeciesSearch();
+      }
+
+      function updateSpeciesSearch() {
+        const query = speciesSearch.value.trim().toLocaleLowerCase();
+        let matches = 0;
+        speciesList.querySelectorAll(".taxon-group").forEach(function (group) {
+          let groupMatches = 0;
+          group.querySelectorAll(".species-option").forEach(function (option) {
+            option.hidden = !option.textContent.toLocaleLowerCase().includes(query);
+            if (!option.hidden) {
+              groupMatches += 1;
+            }
+          });
+          group.hidden = groupMatches === 0;
+          matches += groupMatches;
+        });
+        speciesFilterStatus.textContent = (query
+          ? (matches ? matches + " matching species. " : "No species match this search. ")
+          : "") + selectedSpecies.size + " selected.";
+      }
+
+      function selectedSpeciesRecords() {
+        return Array.from(selectedSpecies).map(function (code) {
+          return speciesByCode.get(code);
+        }).filter(Boolean).sort(function (a, b) {
+          return a.name.localeCompare(b.name);
+        });
+      }
+
+      function speciesColor(code, index, singleSpecies) {
+        if (singleSpecies) {
+          return DETECTED_COLOR;
+        }
+        const records = selectedSpeciesRecords();
+        const position = records.findIndex(function (record) {
+          return record.code === code;
+        });
+        const colorIndex = position >= 0 ? position : index;
+        if (colorIndex < resultColors.length) {
+          return resultColors[colorIndex];
+        }
+        let hue = (colorIndex * 137.508 + 207) % 360;
+        if (hue < 68) {
+          hue = (hue + 95) % 360;
+        }
+        const lightness = [52, 60][Math.floor(colorIndex / resultColors.length) % 2];
+        return "hsl(" + hue + ", 72%, " + lightness + "%)";
+      }
+
+      async function queryLayerFeatures(state, layerId, where, outFields, signal, geometry, onPage) {
+        const countParameters = new URLSearchParams({
+          f: "json",
+          where: where,
+          returnCountOnly: "true"
+        });
+        const requestOptions = { signal: signal };
+        const requestUrl = state.service.url + "/" + layerId + "/query";
+        if (geometry) {
+          countParameters.set("geometry", JSON.stringify(geoJsonToArcGisPolygon(geometry)));
+          countParameters.set("geometryType", "esriGeometryPolygon");
+          countParameters.set("inSR", "4326");
+          countParameters.set("spatialRel", "esriSpatialRelIntersects");
+          requestOptions.method = "POST";
+          requestOptions.headers = { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" };
+          requestOptions.body = countParameters.toString();
+        }
+        const countResponse = await fetch(
+          geometry ? requestUrl : requestUrl + "?" + countParameters.toString(),
+          requestOptions
+        );
+        if (!countResponse.ok) {
+          throw new Error(state.service.title + " returned HTTP " + countResponse.status);
+        }
+        const countData = await countResponse.json();
+        if (countData.error) {
+          throw new Error(state.service.title + ": " + countData.error.message);
+        }
+
+        const pageSize = 2000;
+        const pageConcurrency = 6;
+        const pageCount = Math.ceil((countData.count || 0) / pageSize);
+        const features = [];
+        for (let batchStart = 0; batchStart < pageCount; batchStart += pageConcurrency) {
+          const batch = [];
+          for (let pageIndex = batchStart; pageIndex < Math.min(batchStart + pageConcurrency, pageCount); pageIndex += 1) {
+            const parameters = new URLSearchParams({
+              f: "geojson",
+              where: where,
+              outFields: outFields,
+              returnGeometry: "true",
+              resultOffset: String(pageIndex * pageSize),
+              resultRecordCount: String(pageSize),
+              orderByFields: "OBJECTID"
+            });
+            const pageOptions = { signal: signal };
+            if (geometry) {
+              parameters.set("geometry", JSON.stringify(geoJsonToArcGisPolygon(geometry)));
+              parameters.set("geometryType", "esriGeometryPolygon");
+              parameters.set("inSR", "4326");
+              parameters.set("spatialRel", "esriSpatialRelIntersects");
+              pageOptions.method = "POST";
+              pageOptions.headers = { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" };
+              pageOptions.body = parameters.toString();
+            }
+            batch.push(fetch(
+              geometry ? requestUrl : requestUrl + "?" + parameters.toString(),
+              pageOptions
+            ).then(async function (response) {
+              if (!response.ok) {
+                throw new Error(state.service.title + " returned HTTP " + response.status);
+              }
+              const data = await response.json();
+              if (data.error) {
+                throw new Error(state.service.title + ": " + data.error.message);
+              }
+              const page = data.features || [];
+              if (onPage && page.length) {
+                onPage(page.map(function (feature) {
+                  return { feature: feature, service: state.service, layerId: layerId };
+                }));
+              }
+              return page;
+            }));
+          }
+          const pages = await Promise.all(batch);
+          pages.forEach(function (page) {
+            features.push.apply(features, page);
+          });
+        }
+        return features.map(function (feature) {
+          return { feature: feature, service: state.service, layerId: layerId };
+        });
+      }
+
+      function recordProperties(record) {
+        return record.feature.properties || record.feature.attributes || {};
+      }
+
+      function speciesStatus(record, code) {
+        const value = valueText(recordProperties(record)[code]).toUpperCase();
+        return value === "Y" || value === "N" || value === "IP" ? value : "";
+      }
+
+      function recordSampleKey(record) {
+        const properties = recordProperties(record);
+        const identifier = valueText(properties.ID_Tag) || valueText(properties.eDNA_ID);
+        return record.service.key + ":" + (identifier || record.layerId + ":" + properties.OBJECTID);
+      }
+
+      function fitFullSampleExtent() {
+        const records = allBaseFeatures || baseFeatures;
+        if (!records || !records.length) {
+          fitFullExtentWhenAvailable = true;
+          return;
+        }
+        const points = records.map(function (record) {
+          const geometry = record.feature.geometry;
+          if (!geometry || geometry.type !== "Point") {
+            return null;
+          }
+          const longitude = Number(geometry.coordinates[0]);
+          const latitude = Number(geometry.coordinates[1]);
+          return Number.isFinite(latitude) && Number.isFinite(longitude)
+            ? L.latLng(latitude, longitude)
+            : null;
+        }).filter(Boolean);
+        if (!points.length) {
+          fitFullExtentWhenAvailable = true;
+          return;
+        }
+        map.fitBounds(L.latLngBounds(points), { padding: [24, 24], maxZoom: 6 });
+        fitFullExtentWhenAvailable = false;
+      }
+
+      function pointInRing(point, ring) {
+        let inside = false;
+        for (let i = 0, j = ring.length - 1; i < ring.length; j = i, i += 1) {
+          const xi = ring[i][0];
+          const yi = ring[i][1];
+          const xj = ring[j][0];
+          const yj = ring[j][1];
+          const intersects = ((yi > point[1]) !== (yj > point[1]))
+            && (point[0] < ((xj - xi) * (point[1] - yi)) / (yj - yi) + xi);
+          if (intersects) {
+            inside = !inside;
+          }
+        }
+        return inside;
+      }
+
+      function pointInPolygon(point, rings) {
+        return rings.length > 0
+          && pointInRing(point, rings[0])
+          && !rings.slice(1).some(function (ring) {
+            return pointInRing(point, ring);
+          });
+      }
+
+      function recordWithinArea(record) {
+        if (!activeArea) {
+          return true;
+        }
+        const pointGeometry = record.feature.geometry;
+        if (!pointGeometry || pointGeometry.type !== "Point") {
+          return false;
+        }
+        const point = [pointGeometry.coordinates[0], pointGeometry.coordinates[1]];
+        const areaGeometry = activeArea.feature.geometry;
+        if (areaGeometry.type === "Polygon") {
+          return pointInPolygon(point, areaGeometry.coordinates);
+        }
+        if (areaGeometry.type === "MultiPolygon") {
+          return areaGeometry.coordinates.some(function (polygon) {
+            return pointInPolygon(point, polygon);
+          });
+        }
+        return false;
+      }
+
+      function recordWithinFilters(record) {
+        if (activeArea) {
+          return recordWithinArea(record);
+        }
+        const huc = hucFilter.value;
+        if (huc && valueText(recordProperties(record).HUC8) !== huc) {
+          return false;
+        }
+        return true;
+      }
+
+      function filteredRecords(records) {
+        return records.filter(recordWithinFilters);
+      }
+
+      function renderHucOptions() {
+        const selected = hucFilter.value;
+        const watersheds = new Map();
+        (allBaseFeatures || baseFeatures).forEach(function (record) {
+          if (!recordWithinArea(record)) {
+            return;
+          }
+          const properties = recordProperties(record);
+          const code = valueText(properties.HUC8);
+          if (code.length !== 8) {
+            return;
+          }
+          const name = valueText(properties.HUC8_Name) || "Unnamed watershed";
+          watersheds.set(code, { code: code, name: name, huc4: code.slice(0, 4) });
+        });
+        hucFilter.replaceChildren(new Option("All HUC8 watersheds", ""));
+        const byHuc4 = new Map();
+        Array.from(watersheds.values()).forEach(function (watershed) {
+          if (!byHuc4.has(watershed.huc4)) {
+            byHuc4.set(watershed.huc4, []);
+          }
+          byHuc4.get(watershed.huc4).push(watershed);
+        });
+        Array.from(byHuc4.keys()).sort().forEach(function (huc4) {
+          const huc4Name = huc4Names.get(huc4);
+          const group = document.createElement("optgroup");
+          group.label = huc4Name ? huc4 + " · " + huc4Name : "HUC4 " + huc4;
+          byHuc4.get(huc4).sort(function (a, b) {
+            return a.code.localeCompare(b.code);
+          }).forEach(function (watershed) {
+            const option = new Option(watershed.name + " (" + watershed.code + ")", watershed.code);
+            group.appendChild(option);
+          });
+          hucFilter.appendChild(group);
+        });
+        if (selected && watersheds.has(selected)) {
+          hucFilter.value = selected;
+        }
+      }
+
+      function renderForestOptions() {
+        const selected = forestFilter.value;
+        const byRegion = new Map();
+        const availableForests = forestsInSelectedHuc
+          ? forestFeatures.filter(function (forest) {
+            return forestsInSelectedHuc.has(forest.forestorgcode);
+          })
+          : forestFeatures;
+        availableForests.forEach(function (forest) {
+          const region = String(forest.region || "").padStart(2, "0");
+          if (!byRegion.has(region)) {
+            byRegion.set(region, []);
+          }
+          byRegion.get(region).push(forest);
+        });
+        forestFilter.replaceChildren(new Option("All Forests, Grasslands, and Regions", ""));
+        Array.from(byRegion.keys()).sort().forEach(function (region) {
+          const group = document.createElement("optgroup");
+          const regionName = regionNames[region] || "Region " + Number(region);
+          group.label = regionName;
+          group.appendChild(new Option(
+            "Region " + Number(region) + " · " + regionName + " (all)",
+            "region:" + region
+          ));
+          byRegion.get(region).sort(function (a, b) {
+            return a.forestname.localeCompare(b.forestname);
+          }).forEach(function (forest) {
+            group.appendChild(new Option(forest.forestname, forest.forestorgcode));
+          });
+          forestFilter.appendChild(group);
+        });
+        const selectable = availableForests.some(function (forest) {
+          return forest.forestorgcode === selected;
+        }) || regionFeatures.some(function (region) {
+          return "region:" + String(region.region).padStart(2, "0") === selected
+            && byRegion.has(String(region.region).padStart(2, "0"));
+        });
+        if (selected && selectable) {
+          forestFilter.value = selected;
+        }
+      }
+
+      async function loadForestOptions() {
+        const parameters = new URLSearchParams({
+          f: "json",
+          where: "1=1",
+          outFields: "forestname,region,forestorgcode",
+          returnGeometry: "false",
+          orderByFields: "region,forestname"
+        });
+        const response = await fetch(forestService.url + "/" + forestService.layerId + "/query?" + parameters.toString());
+        if (!response.ok) {
+          throw new Error("USFS forest boundary service returned HTTP " + response.status);
+        }
+        const data = await response.json();
+        if (data.error) {
+          throw new Error("USFS forest boundary service: " + data.error.message);
+        }
+        forestFeatures = (data.features || []).map(function (item) {
+          const attributes = item.attributes || {};
+          return {
+            forestname: attributes.forestname,
+            region: attributes.region,
+            forestorgcode: attributes.forestorgcode
+          };
+        }).filter(function (forest) {
+          return forest.forestorgcode && forest.forestname;
+        });
+        renderForestOptions();
+      }
+
+      async function loadRegionOptions() {
+        const parameters = new URLSearchParams({
+          f: "json",
+          where: "1=1",
+          outFields: "region,regionname",
+          returnGeometry: "false",
+          orderByFields: "region"
+        });
+        const response = await fetch(regionService.url + "/" + regionService.layerId + "/query?" + parameters.toString());
+        if (!response.ok) {
+          throw new Error("USFS regional boundary service returned HTTP " + response.status);
+        }
+        const data = await response.json();
+        if (data.error) {
+          throw new Error("USFS regional boundary service: " + data.error.message);
+        }
+        regionFeatures = (data.features || []).map(function (item) {
+          const attributes = item.attributes || {};
+          return {
+            region: String(attributes.region).padStart(2, "0"),
+            regionname: attributes.regionname
+          };
+        });
+        renderForestOptions();
+      }
+
+      async function loadHuc4Names() {
+        const parameters = new URLSearchParams({
+          f: "json",
+          where: "1=1",
+          outFields: "huc4,name",
+          returnGeometry: "false",
+          orderByFields: "huc4"
+        });
+        const response = await fetch(hucService.url + "/" + hucService.huc4LayerId + "/query?" + parameters.toString());
+        if (!response.ok) {
+          throw new Error("USGS watershed service returned HTTP " + response.status);
+        }
+        const data = await response.json();
+        if (data.error) {
+          throw new Error("USGS watershed service: " + data.error.message);
+        }
+        huc4Names = new Map((data.features || []).map(function (item) {
+          const attributes = item.attributes || {};
+          return [String(attributes.huc4), attributes.name];
+        }));
+        renderHucOptions();
+      }
+
+      async function queryRegionGeometry(regionCode) {
+        const parameters = new URLSearchParams({
+          f: "geojson",
+          where: "region='" + regionCode.replace(/'/g, "''") + "'",
+          outFields: "region,regionname",
+          returnGeometry: "true",
+          outSR: "4326"
+        });
+        const response = await fetch(regionService.url + "/" + regionService.layerId + "/query?" + parameters.toString());
+        if (!response.ok) {
+          throw new Error("USFS regional boundary service returned HTTP " + response.status);
+        }
+        const data = await response.json();
+        if (data.error) {
+          throw new Error("USFS regional boundary service: " + data.error.message);
+        }
+        return (data.features || [])[0];
+      }
+
+      async function queryForestGeometry(forest) {
+        const parameters = new URLSearchParams({
+          f: "geojson",
+          where: "forestorgcode='" + forest.forestorgcode.replace(/'/g, "''") + "'",
+          outFields: "forestname,region,forestorgcode",
+          returnGeometry: "true",
+          outSR: "4326"
+        });
+        const response = await fetch(forestService.url + "/" + forestService.layerId + "/query?" + parameters.toString());
+        if (!response.ok) {
+          throw new Error("USFS forest boundary service returned HTTP " + response.status);
+        }
+        const data = await response.json();
+        if (data.error) {
+          throw new Error("USFS forest boundary service: " + data.error.message);
+        }
+        return (data.features || [])[0];
+      }
+
+      async function queryHucGeometry(huc8) {
+        const parameters = new URLSearchParams({
+          f: "geojson",
+          where: "huc8='" + huc8.replace(/'/g, "''") + "'",
+          outFields: "huc8,name",
+          returnGeometry: "true",
+          outSR: "4326"
+        });
+        const response = await fetch(hucService.url + "/4/query?" + parameters.toString());
+        if (!response.ok) {
+          throw new Error("USGS watershed service returned HTTP " + response.status);
+        }
+        const data = await response.json();
+        if (data.error) {
+          throw new Error("USGS watershed service: " + data.error.message);
+        }
+        return (data.features || [])[0];
+      }
+
+      async function queryForestsInHuc(watershed) {
+        const parameters = new URLSearchParams({
+          f: "json",
+          where: "1=1",
+          geometry: JSON.stringify(geoJsonToArcGisPolygon(watershed.geometry)),
+          geometryType: "esriGeometryPolygon",
+          inSR: "4326",
+          spatialRel: "esriSpatialRelIntersects",
+          outFields: "forestname,region,forestorgcode",
+          returnGeometry: "false"
+        });
+        const response = await fetch(forestService.url + "/" + forestService.layerId + "/query", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+          body: parameters.toString()
+        });
+        if (!response.ok) {
+          throw new Error("USFS forest boundary service returned HTTP " + response.status);
+        }
+        const data = await response.json();
+        if (data.error) {
+          throw new Error("USFS forest boundary service: " + data.error.message);
+        }
+        return new Set((data.features || []).map(function (feature) {
+          return feature.attributes.forestorgcode;
+        }));
+      }
+
+      function geoJsonToArcGisPolygon(geometry) {
+        const polygons = geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates;
+        return {
+          rings: polygons.reduce(function (rings, polygon) {
+            return rings.concat(polygon);
+          }, []),
+          spatialReference: { wkid: 4326 }
+        };
+      }
+
+      function clearActiveAreaLayers() {
+        if (activeAreaShade) {
+          map.removeLayer(activeAreaShade);
+          activeAreaShade = null;
+        }
+        if (activeAreaOutline) {
+          map.removeLayer(activeAreaOutline);
+          activeAreaOutline = null;
+        }
+      }
+
+      function showActiveArea(feature) {
+        const geometry = feature.geometry;
+        const boundaryRings = geometry.type === "Polygon"
+          ? [geometry.coordinates[0]]
+          : geometry.type === "MultiPolygon"
+            ? geometry.coordinates.map(function (polygon) { return polygon[0]; })
+            : [];
+        const worldRing = [
+          [-180, -85.05112878],
+          [180, -85.05112878],
+          [180, 85.05112878],
+          [-180, 85.05112878],
+          [-180, -85.05112878]
+        ];
+        activeAreaShade = L.geoJSON({
+          type: "Feature",
+          properties: {},
+          geometry: { type: "Polygon", coordinates: [worldRing].concat(boundaryRings) }
+        }, {
+          pane: "areaShadePane",
+          interactive: false,
+          style: {
+            color: "#58616a",
+            weight: 0,
+            fillColor: "#58616a",
+            fillOpacity: 0.14,
+            fillRule: "evenodd"
+          }
+        }).addTo(map);
+        activeAreaOutline = L.geoJSON(feature, {
+          pane: "areaBoundaryPane",
+          style: {
+            color: "#b54422",
+            weight: 2,
+            fillColor: "#e68613",
+            fillOpacity: 0.1
+          }
+        });
+        if (document.getElementById("forest-boundaries").checked) {
+          activeAreaOutline.addTo(map);
+        }
+      }
+
+      function updateAreaClearButton() {
+        clearAreaButton.disabled = !hucFilter.value && !forestFilter.value;
+      }
+
+      async function selectHuc() {
+        const code = hucFilter.value;
+        const requestId = ++forestRequest;
+        forestFilter.value = "";
+        updateAreaClearButton();
+        activeArea = null;
+        clearActiveAreaLayers();
+        forestsInSelectedHuc = code ? new Set() : null;
+        renderForestOptions();
+        if (!code) {
+          forestStatus.hidden = true;
+          if (!selectedSpecies.size) {
+            fitFullSampleExtent();
+          }
+          refreshMapFeatures();
+          return;
+        }
+        lastSpeciesExtentKey = "";
+        forestStatus.hidden = false;
+        forestStatus.dataset.state = "";
+        forestStatus.textContent = "Loading HUC8 boundary…";
+        try {
+          const feature = await queryHucGeometry(code);
+          if (requestId !== forestRequest || hucFilter.value !== code) {
+            return;
+          }
+          if (!feature) {
+            throw new Error("No HUC8 boundary was returned for " + code);
+          }
+          activeArea = { feature: feature, kind: "huc", name: "HUC8 " + code };
+          showActiveArea(feature);
+          const bounds = activeAreaOutline.getBounds();
+          if (bounds.isValid()) {
+            map.fitBounds(bounds, { padding: [24, 24], maxZoom: 10 });
+          }
+          forestStatus.textContent = "Finding forests and regions that intersect the selected HUC8…";
+          updateFilteredView();
+          refreshMapFeatures();
+          forestsInSelectedHuc = await queryForestsInHuc(feature);
+          if (requestId !== forestRequest || hucFilter.value !== code) {
+            return;
+          }
+          renderForestOptions();
+          forestStatus.textContent = forestsInSelectedHuc.size
+            ? forestsInSelectedHuc.size + " National Forests or Grasslands intersect this HUC8."
+            : "No National Forest or Grassland boundaries intersect this HUC8.";
+        } catch (error) {
+          if (requestId !== forestRequest) {
+            return;
+          }
+          console.error("Unable to find forests within selected HUC8:", error);
+          forestStatus.dataset.state = "error";
+          forestStatus.textContent = error.message;
+        }
+      }
+
+      async function selectForestOrRegion() {
+        const code = forestFilter.value;
+        const requestId = ++forestRequest;
+        clearActiveAreaLayers();
+        activeArea = null;
+        if (!code) {
+          hucFilter.value = "";
+          updateAreaClearButton();
+          forestsInSelectedHuc = null;
+          forestStatus.hidden = true;
+          renderHucOptions();
+          renderForestOptions();
+          if (!selectedSpecies.size) {
+            fitFullSampleExtent();
+          }
+          refreshMapFeatures();
+          return;
+        }
+
+        hucFilter.value = "";
+        lastSpeciesExtentKey = "";
+        updateAreaClearButton();
+        forestsInSelectedHuc = null;
+        const isRegion = code.startsWith("region:");
+        const regionCode = isRegion ? code.slice("region:".length) : "";
+        const forest = isRegion ? null : forestFeatures.find(function (item) {
+          return item.forestorgcode === code;
+        });
+        const region = isRegion ? regionFeatures.find(function (item) {
+          return item.region === regionCode;
+        }) : null;
+        if ((!isRegion && !forest) || (isRegion && !region)) {
+          return;
+        }
+        const label = isRegion
+          ? "Region " + Number(region.region) + " · " + (regionNames[region.region] || region.regionname)
+          : forest.forestname;
+        forestStatus.hidden = false;
+        forestStatus.dataset.state = "";
+        forestStatus.textContent = "Loading " + label + " boundary…";
+        renderHucOptions();
+        renderForestOptions();
+        try {
+          const feature = isRegion
+            ? await queryRegionGeometry(regionCode)
+            : await queryForestGeometry(forest);
+          if (requestId !== forestRequest) {
+            return;
+          }
+          if (!feature) {
+            throw new Error("No boundary geometry was returned for " + label);
+          }
+          activeArea = {
+            feature: feature,
+            kind: isRegion ? "region" : "forest",
+            name: label,
+            region: isRegion ? regionCode : String(forest.region).padStart(2, "0")
+          };
+          updateForestLegend();
+          showActiveArea(feature);
+          const bounds = activeAreaOutline.getBounds();
+          if (bounds.isValid()) {
+            map.fitBounds(bounds, { padding: [24, 24], maxZoom: 10 });
+          }
+          forestStatus.textContent = "Showing " + label
+            + (isRegion ? "" : " · Region " + Number(activeArea.region)
+              + " · " + (regionNames[activeArea.region] || "Forest Service"));
+          renderHucOptions();
+          renderForestOptions();
+          refreshMapFeatures();
+        } catch (error) {
+          if (requestId !== forestRequest) {
+            return;
+          }
+          console.error("Unable to load selected Forest Service area boundary:", error);
+          forestStatus.dataset.state = "error";
+          forestStatus.textContent = error.message;
+        }
+      }
+
+      function csvCell(value) {
+        const text = value === null || value === undefined ? "" : String(value);
+        return '"' + text.replace(/"/g, '""') + '"';
+      }
+
+      function exportFilteredResults() {
+        const selected = hucFilter.value || activeArea
+          ? Array.from(speciesByCode.values()).sort(function (a, b) {
+            return a.name.localeCompare(b.name);
+          })
+          : selectedSpeciesRecords();
+        const records = filteredRecords(selected.length ? resultFeatures : baseFeatures);
+        const columns = [
+          { label: "Region", value: function (record) { return record.service.regionName; } },
+          { label: "eDNA sample ID", field: "eDNA_ID" },
+          { label: "Lab sample ID", field: "ID_Tag" },
+          { label: "HUC8", field: "HUC8" },
+          { label: "Watershed", field: "HUC8_Name" },
+          { label: "Collection date", value: function (record) {
+            const date = recordProperties(record).Date_Collected;
+            const timestamp = Number(date);
+            return Number.isFinite(timestamp) ? new Date(timestamp).toISOString().slice(0, 10) : "";
+          } },
+          { label: "Agency", field: "Agency" },
+          { label: "Latitude", value: function (record) {
+            const geometry = record.feature.geometry;
+            return geometry && geometry.type === "Point" ? geometry.coordinates[1] : "";
+          } },
+          { label: "Longitude", value: function (record) {
+            const geometry = record.feature.geometry;
+            return geometry && geometry.type === "Point" ? geometry.coordinates[0] : "";
+          } }
+        ];
+        selected.forEach(function (species) {
+          columns.push({
+            label: species.name + " (" + species.code + ")",
+            value: function (record) {
+              const status = speciesStatus(record, species.code);
+              return status === "Y" ? "Detected"
+                : status === "N" ? "Not detected"
+                  : status === "IP" ? "In progress" : "";
+            }
+          });
+        });
+        const rows = [columns.map(function (column) {
+          return csvCell(column.label);
+        }).join(",")];
+        records.forEach(function (record) {
+          rows.push(columns.map(function (column) {
+            const value = column.value ? column.value(record) : recordProperties(record)[column.field];
+            return csvCell(value);
+          }).join(","));
+        });
+        const blob = new Blob(["\ufeff" + rows.join("\r\n")], { type: "text/csv;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "ednatlas-filtered-results.csv";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 1000);
+      }
+
+      function selectedAreaName() {
+        if (hucFilter.value) {
+          const label = hucFilter.selectedOptions[0]?.textContent.trim() || "";
+          return label.replace(/\s*\(\d{8}\)$/, "") || "HUC8 " + hucFilter.value;
+        }
+        return activeArea?.name || "";
+      }
+
+      function renderResultsLegend(records, loading) {
+        updateSpeciesSearch();
+        const areaFiltered = Boolean(hucFilter.value || activeArea);
+        const selected = areaFiltered
+          ? Array.from(speciesByCode.values()).sort(function (a, b) {
+            return a.name.localeCompare(b.name);
+          })
+          : selectedSpeciesRecords();
+        resultsLegend.hidden = !areaFiltered && selected.length === 0;
+        updateSummaryVisibility();
+        if (resultsLegend.hidden) {
+          resultsSummary.replaceChildren();
+          return;
+        }
+
+        const areaName = selectedAreaName();
+        const resultsName = areaName || (selected.length === 1 ? selected[0].name : "");
+        resultsLegendTitle.textContent = resultsName ? resultsName + " eDNA Results" : "Selected species results";
+        const visibleRecords = filteredRecords(records);
+        const mappedSpecies = selectedSpeciesRecords();
+        resultsLegendNote.textContent = areaFiltered
+          ? "All species with assay results in this selected area are listed; click names to toggle them on the map. Pie charts include only selected species with results: detection colors identify species, charcoal means not detected, and amber means in progress."
+          : selected.length > 1
+            ? "Each pie is one sample and includes only selected species with results: unique colors identify detections by species, charcoal is not detected, and amber is in progress."
+            : "Detected samples are blue; non-detections are charcoal; in-progress results are amber. Untested selections are not drawn.";
+        if (loading) {
+          resultsSummary.innerHTML = '<p class="legend-loading">Loading selected results…</p>';
+          return;
+        }
+
+        resultsSummary.replaceChildren();
+        if (status.dataset.state === "error") {
+          resultsSummary.textContent = "Selected results could not be loaded.";
+          return;
+        }
+        selected.forEach(function (species, index) {
+          const uniqueResults = new Map();
+          visibleRecords.forEach(function (record) {
+            const result = speciesStatus(record, species.code);
+            if (result && !uniqueResults.has(recordSampleKey(record))) {
+              uniqueResults.set(recordSampleKey(record), result);
+            }
+          });
+          if (!uniqueResults.size) {
+            return;
+          }
+          let detections = 0;
+          let nonDetections = 0;
+          let inProgress = 0;
+          uniqueResults.forEach(function (result) {
+            if (result === "Y") {
+              detections += 1;
+            } else if (result === "IP") {
+              inProgress += 1;
+            } else {
+              nonDetections += 1;
+            }
+          });
+
+          const row = document.createElement("div");
+          row.className = "species-summary";
+          const name = document.createElement(areaFiltered ? "button" : "span");
+          name.className = "species-summary-name";
+          name.textContent = species.name + " (" + species.code + ")";
+          if (areaFiltered) {
+            name.type = "button";
+            name.setAttribute("aria-label", "Toggle " + species.name + " results on the map");
+            name.setAttribute("aria-pressed", String(selectedSpecies.has(species.code)));
+            name.addEventListener("click", function () {
+              if (selectedSpecies.has(species.code)) {
+                selectedSpecies.delete(species.code);
+              } else {
+                selectedSpecies.add(species.code);
+              }
+              speciesList.querySelectorAll('input[type="checkbox"]').forEach(function (checkbox) {
+                checkbox.checked = selectedSpecies.has(checkbox.value);
+              });
+              refreshMapFeatures();
+            });
+          }
+          row.appendChild(name);
+          const total = document.createElement("span");
+          total.textContent = uniqueResults.size.toLocaleString() + " analyzed";
+          row.appendChild(total);
+          const detected = document.createElement("span");
+          detected.className = "legend-key";
+          const detectedSwatch = document.createElement("span");
+          detectedSwatch.className = "legend-swatch";
+          const mappedSpeciesIndex = mappedSpecies.findIndex(function (item) {
+            return item.code === species.code;
+          });
+          detectedSwatch.style.backgroundColor = mappedSpecies.length > 1 && mappedSpeciesIndex >= 0
+            ? speciesColor(species.code, mappedSpeciesIndex, false)
+            : areaFiltered
+              ? DETECTED_COLOR
+              : speciesColor(species.code, index, selected.length === 1);
+          detected.append(detectedSwatch, document.createTextNode(detections.toLocaleString() + " detected"));
+          row.appendChild(detected);
+          const notDetected = document.createElement("span");
+          notDetected.className = "legend-key";
+          const notDetectedSwatch = document.createElement("span");
+          notDetectedSwatch.className = "legend-swatch";
+          notDetectedSwatch.style.backgroundColor = NOT_DETECTED_COLOR;
+          notDetected.append(notDetectedSwatch, document.createTextNode(nonDetections.toLocaleString() + " not detected"));
+          row.appendChild(notDetected);
+          const inProgressKey = document.createElement("span");
+          inProgressKey.className = "legend-key";
+          const inProgressSwatch = document.createElement("span");
+          inProgressSwatch.className = "legend-swatch";
+          inProgressSwatch.style.backgroundColor = IN_PROGRESS_COLOR;
+          inProgressKey.append(inProgressSwatch, document.createTextNode(inProgress.toLocaleString() + " in progress"));
+          row.appendChild(inProgressKey);
+          resultsSummary.appendChild(row);
+        });
+        if (!resultsSummary.children.length) {
+          resultsSummary.textContent = areaFiltered
+            ? "No shared species assay results were found in this area."
+            : "No shared assay results were found for the selected species.";
+        }
+      }
+
+      function updateMapStatus() {
+        if (status.dataset.state === "loading") {
+          return;
+        }
+        const selected = selectedSpeciesRecords();
+        const visibleRecords = selected.length
+          ? resultFeatures.filter(function (record) {
+            return selected.some(function (species) {
+              return speciesStatus(record, species.code);
+            });
+          })
+          : baseFeatures;
+        const visibleCount = filteredRecords(visibleRecords).length;
+        const areaFiltered = Boolean(hucFilter.value || activeArea);
+        const loadedCount = (allBaseFeatures || baseFeatures).length.toLocaleString();
+        const loadedStatus = loadedCount + " eDNA sampling locations loaded.";
+        status.dataset.state = "";
+        if (!selected.length && !areaFiltered) {
+          status.textContent = loadedStatus;
+          return;
+        }
+        const filterStatus = selected.length
+          ? visibleCount.toLocaleString() + (areaFiltered
+            ? " individual sample records with selected results in the area; outside-area records are not counted. Zoom in to separate overlapping samples."
+            : " individual sample records with selected results shown; overlapping points fan apart at zoom level 12 or higher.")
+          : visibleCount.toLocaleString() + " sampling locations in the area; outside-area locations are not counted.";
+        status.textContent = loadedStatus + " " + filterStatus;
+      }
+
+      function updateForestLegend() {
+        const areaName = selectedAreaName();
+        forestLegend.hidden = !areaName;
+        updateSummaryVisibility();
+        if (!areaName) {
+          return;
+        }
+        forestLegendTitle.textContent = areaName;
+        const locations = new Set();
+        filteredRecords(allBaseFeatures || baseFeatures).forEach(function (record) {
+          locations.add(recordSampleKey(record));
+        });
+        areaSampleCount.textContent = locations.size.toLocaleString();
+
+        if (areaResultsLoading || areaResultsError) {
+          const resultStatus = areaResultsError ? "Unavailable" : "Loading…";
+          areaAnalysisCount.textContent = resultStatus;
+          areaSpeciesCount.textContent = resultStatus;
+          return;
+        }
+
+        let totalAnalyses = 0;
+        let speciesCount = 0;
+        const areaRecords = filteredRecords(resultFeatures);
+        speciesByCode.forEach(function (species) {
+          const analyzedSamples = new Set();
+          areaRecords.forEach(function (record) {
+            if (speciesStatus(record, species.code)) {
+              analyzedSamples.add(recordSampleKey(record));
+            }
+          });
+          if (analyzedSamples.size) {
+            totalAnalyses += analyzedSamples.size;
+            speciesCount += 1;
+          }
+        });
+        areaAnalysisCount.textContent = totalAnalyses.toLocaleString();
+        areaSpeciesCount.textContent = speciesCount.toLocaleString();
+      }
+
+      function updateFilteredView() {
+        drawMarkerCanvas();
+        renderResultsLegend(resultFeatures, false);
+        updateForestLegend();
+        updateMapStatus();
+        exportResults.disabled = false;
+      }
+
+      function drawMarkerCanvas() {
+        drawScheduled = false;
+        const size = map.getSize();
+        const zoom = map.getZoom();
+        const wideView = zoom < 6;
+        const openingView = zoom === openingZoom;
+        const wideSamplingRadius = openingView ? 2.65 : 1.75;
+        const samplingRadius = wideView ? wideSamplingRadius : 3.2;
+        const wideSamplingOutline = openingView ? 0.15 : 0.25;
+        const samplingOutline = wideView ? wideSamplingOutline : zoom < 9 ? 0.4 : 0.8;
+        const closeSpeciesView = zoom >= 11;
+        const speciesOutlineColor = closeSpeciesView ? "#000" : zoom >= 8 ? "#eeeeee" : "#fff";
+        const ratio = window.devicePixelRatio || 1;
+        const canvasOrigin = map.containerPointToLayerPoint([0, 0]);
+        markerCanvas.style.left = canvasOrigin.x + "px";
+        markerCanvas.style.top = canvasOrigin.y + "px";
+        markerCanvas.width = Math.round(size.x * ratio);
+        markerCanvas.height = Math.round(size.y * ratio);
+        markerCanvas.style.width = size.x + "px";
+        markerCanvas.style.height = size.y + "px";
+        markerContext.setTransform(ratio, 0, 0, ratio, 0, 0);
+        markerContext.clearRect(0, 0, size.x, size.y);
+        visibleMarkers = [];
+
+        const selected = selectedSpeciesRecords();
+        const singleSpecies = selected.length === 1;
+        const colors = selected.map(function (species, index) {
+          return {
+            code: species.code,
+            color: speciesColor(species.code, index, singleSpecies)
+          };
+        });
+        const resultBySample = new Map();
+        resultFeatures.forEach(function (record) {
+          resultBySample.set(recordSampleKey(record), record);
+        });
+        const addedSamples = new Set();
+        const markers = [];
+
+        function addMarker(record) {
+          const geometry = record.feature.geometry;
+          if (!geometry || geometry.type !== "Point") {
+            return;
+          }
+          const point = map.latLngToContainerPoint([geometry.coordinates[1], geometry.coordinates[0]]);
+          const results = colors.map(function (species) {
+            return {
+              code: species.code,
+              value: speciesStatus(record, species.code),
+              color: species.color
+            };
+          });
+          const knownResults = results.filter(function (result) {
+            return result.value;
+          });
+          if (!samplingLocations.checked && !knownResults.length) {
+            return;
+          }
+          const multiSpecies = knownResults.length > 1;
+          const radius = knownResults.length
+            ? zoom < 5
+              ? (multiSpecies ? 3.8 : 3.4)
+              : zoom < 8
+                ? (multiSpecies ? 4.8 : 4.3)
+                : (multiSpecies ? 6 : 5)
+            : samplingRadius;
+          markers.push({
+            x: point.x,
+            y: point.y,
+            radius: radius,
+            record: record,
+            results: knownResults,
+            multiSpecies: multiSpecies
+          });
+        }
+
+        (samplingLocations.checked ? baseFeatures : []).forEach(function (record) {
+          const key = recordSampleKey(record);
+          if (addedSamples.has(key)) {
+            return;
+          }
+          addedSamples.add(key);
+          addMarker(resultBySample.get(key) || record);
+        });
+        resultFeatures.forEach(function (record) {
+          const key = recordSampleKey(record);
+          if (!addedSamples.has(key)) {
+            addedSamples.add(key);
+            addMarker(record);
+          }
+        });
+
+        function drawSampleMarker(marker, x, y) {
+          if (!marker.results.length) {
+            markerContext.beginPath();
+            markerContext.arc(x, y, marker.radius, 0, Math.PI * 2);
+            markerContext.fillStyle = wideView ? "#58675f" : "#73847b";
+            markerContext.fill();
+            markerContext.strokeStyle = "#000";
+            markerContext.lineWidth = samplingOutline;
+            markerContext.stroke();
+            return;
+          }
+          if (marker.multiSpecies) {
+            const sliceAngle = Math.PI * 2 / marker.results.length;
+            marker.results.forEach(function (result, index) {
+              const start = -Math.PI / 2 + index * sliceAngle;
+              const end = start + sliceAngle;
+              markerContext.beginPath();
+              markerContext.moveTo(x, y);
+              markerContext.arc(x, y, marker.radius, start, end);
+              markerContext.closePath();
+              markerContext.fillStyle = result.value === "Y"
+                ? result.color
+                : result.value === "N" ? NOT_DETECTED_COLOR : IN_PROGRESS_COLOR;
+              markerContext.fill();
+            });
+            const pieLineWidth = closeSpeciesView ? 0.8 : 0.35;
+            markerContext.beginPath();
+            marker.results.forEach(function (_, index) {
+              const angle = -Math.PI / 2 + index * sliceAngle;
+              markerContext.moveTo(x, y);
+              markerContext.lineTo(
+                x + marker.radius * Math.cos(angle),
+                y + marker.radius * Math.sin(angle)
+              );
+            });
+            markerContext.strokeStyle = "#eeeeee";
+            markerContext.lineWidth = pieLineWidth;
+            markerContext.stroke();
+
+            markerContext.beginPath();
+            markerContext.arc(x, y, marker.radius, 0, Math.PI * 2);
+            markerContext.strokeStyle = speciesOutlineColor;
+            markerContext.stroke();
+            return;
+          }
+          const result = marker.results[0];
+          markerContext.beginPath();
+          markerContext.arc(x, y, marker.radius, 0, Math.PI * 2);
+          markerContext.fillStyle = result.value === "Y"
+            ? result.color
+            : result.value === "IP" ? IN_PROGRESS_COLOR : NOT_DETECTED_COLOR;
+          markerContext.fill();
+          markerContext.strokeStyle = speciesOutlineColor;
+          markerContext.lineWidth = closeSpeciesView ? 1 : 0.4;
+          markerContext.stroke();
+        }
+
+        if (zoom < 12) {
+          const resultMarkers = [];
+          markers.forEach(function (marker) {
+            if (marker.results.length) {
+              resultMarkers.push(marker);
+            } else {
+              drawSampleMarker(marker, marker.x, marker.y);
+            }
+            visibleMarkers.push({
+              x: marker.x,
+              y: marker.y,
+              radius: marker.radius,
+              record: marker.record,
+              records: [marker.record]
+            });
+          });
+          resultMarkers.forEach(function (marker) {
+            drawSampleMarker(marker, marker.x, marker.y);
+          });
+          return;
+        }
+
+        const groups = [];
+        const buckets = new Map();
+        const collisionDistance = 13;
+        markers.forEach(function (marker) {
+          const cellX = Math.floor(marker.x / collisionDistance);
+          const cellY = Math.floor(marker.y / collisionDistance);
+          let group = null;
+          for (let dx = -1; dx <= 1 && !group; dx += 1) {
+            for (let dy = -1; dy <= 1 && !group; dy += 1) {
+              const candidates = buckets.get((cellX + dx) + ":" + (cellY + dy)) || [];
+              group = candidates.find(function (candidate) {
+                return Math.hypot(candidate.anchorX - marker.x, candidate.anchorY - marker.y)
+                  < marker.radius + candidate.anchorRadius + 1;
+              }) || null;
+            }
+          }
+          if (!group) {
+            group = {
+              anchorX: marker.x,
+              anchorY: marker.y,
+              anchorRadius: marker.radius,
+              markers: []
+            };
+            const key = cellX + ":" + cellY;
+            if (!buckets.has(key)) {
+              buckets.set(key, []);
+            }
+            buckets.get(key).push(group);
+            groups.push(group);
+          }
+          group.markers.push(marker);
+        });
+
+        groups.forEach(function (group) {
+          if (group.markers.length === 1) {
+            const marker = group.markers[0];
+            drawSampleMarker(marker, marker.x, marker.y);
+            visibleMarkers.push({
+              x: marker.x,
+              y: marker.y,
+              radius: marker.radius,
+              record: marker.record,
+              records: [marker.record]
+            });
+            return;
+          }
+          const centerX = group.markers.reduce(function (sum, marker) {
+            return sum + marker.x;
+          }, 0) / group.markers.length;
+          const centerY = group.markers.reduce(function (sum, marker) {
+            return sum + marker.y;
+          }, 0) / group.markers.length;
+          const fanRadius = Math.max(14, group.markers.length * 14 / (Math.PI * 2));
+          const records = group.markers.map(function (marker) {
+            return marker.record;
+          });
+          group.markers.forEach(function (marker, index) {
+            const angle = -Math.PI / 2 + index * Math.PI * 2 / group.markers.length;
+            const x = centerX + Math.cos(angle) * fanRadius;
+            const y = centerY + Math.sin(angle) * fanRadius;
+            markerContext.beginPath();
+            markerContext.moveTo(marker.x, marker.y);
+            markerContext.lineTo(x, y);
+            markerContext.strokeStyle = "rgb(23 59 50 / 55%)";
+            markerContext.lineWidth = 1;
+            markerContext.stroke();
+            drawSampleMarker(marker, x, y);
+            visibleMarkers.push({
+              x: x,
+              y: y,
+              radius: marker.radius,
+              record: marker.record,
+              records: records
+            });
+          });
+        });
+      }
+
+      function scheduleCanvasDraw() {
+        if (!drawScheduled) {
+          drawScheduled = true;
+          window.requestAnimationFrame(drawMarkerCanvas);
+        }
+      }
+
+      function animateMarkerCanvas(event) {
+        const scale = map.getZoomScale(event.zoom);
+        const center = map.latLngToContainerPoint(event.center);
+        const size = map.getSize();
+        const offsetX = size.x / 2 - center.x * scale;
+        const offsetY = size.y / 2 - center.y * scale;
+        markerCanvas.style.transform = "translate3d("
+          + offsetX + "px, "
+          + offsetY + "px, 0) scale("
+          + scale + ")";
+      }
+
+      function fitSelectedSpeciesExtent(selected, records) {
+        const points = [];
+        records.forEach(function (record) {
+          if (!selected.some(function (species) { return speciesStatus(record, species.code); })) {
+            return;
+          }
+          const geometry = record.feature.geometry;
+          if (!geometry || geometry.type !== "Point") {
+            return;
+          }
+          const [longitude, latitude] = geometry.coordinates;
+          if (Number.isFinite(latitude) && Number.isFinite(longitude)) {
+            points.push(L.latLng(latitude, longitude));
+          }
+        });
+        if (points.length) {
+          map.fitBounds(L.latLngBounds(points), { padding: [24, 24], maxZoom: 8 });
+        }
+      }
+
+      async function refreshMapFeatures() {
+        if (refreshController) {
+          refreshController.abort();
+        }
+        refreshController = new AbortController();
+        const signal = refreshController.signal;
+        const sequence = ++refreshSequence;
+        const selected = selectedSpeciesRecords();
+        const areaFiltered = Boolean(hucFilter.value || activeArea);
+        const hasArea = Boolean(areaFiltered || forestFilter.value);
+        const speciesExtentKey = hasArea ? "" : selected.map(function (species) { return species.code; }).join(",");
+        areaResultsLoading = areaFiltered;
+        areaResultsError = false;
+        const areaSpecies = areaFiltered
+          ? Array.from(speciesByCode.values())
+          : selected;
+        const baseRequests = [];
+        const resultRequests = [];
+        retryResults.hidden = true;
+        exportResults.disabled = true;
+        const showSampleProgress = function () {
+          status.textContent = "Loading eDNA sampling locations… "
+            + partialBaseFeatures.length.toLocaleString() + " loaded so far.";
+        };
+        status.hidden = false;
+        status.dataset.state = "loading";
+        if (allBaseFeatures === null) {
+          showSampleProgress();
+        } else {
+          status.textContent = areaFiltered
+            ? "Loading all species results in the selected area…"
+            : "Loading selected sample results…";
+        }
+        const partialBaseKeys = new Set(partialBaseFeatures.map(recordSampleKey));
+        const baseFieldNames = [
+          "OBJECTID", "HUC8", "HUC8_Name", "ID_Tag", "eDNA_ID",
+          "Field_Latitude", "Field_Longitude", "Date_Collected", "Agency", "Sampled", "InResults"
+        ];
+
+        serviceStates.forEach(function (state) {
+          state.sampleLayers.forEach(function (layer) {
+            if (allBaseFeatures === null) {
+              const baseFields = baseFieldNames.filter(function (field) {
+                return layer.fields.has(field);
+              }).join(",");
+              baseRequests.push(queryLayerFeatures(
+                state,
+                layer.id,
+                "1=1",
+                baseFields,
+                signal,
+                null,
+                function (records) {
+                  if (sequence !== refreshSequence || signal.aborted) {
+                    return;
+                  }
+                  records.forEach(function (record) {
+                    const key = recordSampleKey(record);
+                    if (!partialBaseKeys.has(key)) {
+                      partialBaseKeys.add(key);
+                      partialBaseFeatures.push(record);
+                    }
+                  });
+                  baseFeatures = partialBaseFeatures;
+                  showSampleProgress();
+                  scheduleCanvasDraw();
+                }
+              ));
+            }
+            const codes = areaSpecies.map(function (species) {
+              return species.code;
+            }).filter(function (code) {
+              return layer.fields.has(code);
+            });
+            if (codes.length) {
+              const where = hucFilter.value && !activeArea
+                ? "HUC8 = '" + hucFilter.value + "'"
+                : "1=1";
+              const resultFields = baseFieldNames.concat(codes).filter(function (field, index, fields) {
+                return layer.fields.has(field) && fields.indexOf(field) === index;
+              }).join(",");
+              resultRequests.push(queryLayerFeatures(
+                state,
+                layer.id,
+                where,
+                resultFields,
+                signal,
+                activeArea ? activeArea.feature.geometry : null
+              ));
+            }
+            if (areaFiltered && selected.length) {
+              const selectedCodes = selected.map(function (species) {
+                return species.code;
+              }).filter(function (code) {
+                return layer.fields.has(code);
+              });
+              if (selectedCodes.length) {
+                const selectedFields = baseFieldNames.concat(selectedCodes).filter(function (field, index, fields) {
+                  return layer.fields.has(field) && fields.indexOf(field) === index;
+                }).join(",");
+                resultRequests.push(queryLayerFeatures(
+                  state,
+                  layer.id,
+                  "1=1",
+                  selectedFields,
+                  signal
+                ));
+              }
+            }
+          });
+        });
+
+        resultFeatures = [];
+        drawMarkerCanvas();
+        renderResultsLegend(resultFeatures, true);
+        updateForestLegend();
+
+        try {
+          const resultPages = await Promise.all(resultRequests);
+          await Promise.all(baseRequests);
+          if (sequence !== refreshSequence) {
+            return;
+          }
+          if (allBaseFeatures === null) {
+            allBaseFeatures = partialBaseFeatures.slice();
+          }
+          baseFeatures = allBaseFeatures;
+          const mergedResults = new Map();
+          resultPages.flat().forEach(function (record) {
+            const key = recordSampleKey(record);
+            const existing = mergedResults.get(key);
+            if (!existing) {
+              mergedResults.set(key, record);
+              return;
+            }
+            existing.feature.properties = Object.assign(
+              {},
+              recordProperties(existing),
+              recordProperties(record)
+            );
+          });
+          resultFeatures = Array.from(mergedResults.values());
+          areaResultsLoading = false;
+          if (fitFullExtentWhenAvailable && !hucFilter.value && !activeArea) {
+            fitFullSampleExtent();
+          }
+          renderHucOptions();
+          if (hucFilter.value || forestFilter.value || activeArea) {
+            lastSpeciesExtentKey = "";
+          } else if (speciesExtentKey !== lastSpeciesExtentKey) {
+            fitSelectedSpeciesExtent(selected, resultFeatures);
+            lastSpeciesExtentKey = speciesExtentKey;
+          }
+          status.dataset.state = "";
+          updateFilteredView();
+        } catch (error) {
+          if (error.name === "AbortError" || sequence !== refreshSequence) {
+            return;
+          }
+          console.error("Unable to load eDNAtlas sample results:", error);
+          areaResultsLoading = false;
+          areaResultsError = areaFiltered;
+          status.dataset.state = "error";
+          status.textContent = "Some sample results could not be loaded: " + error.message;
+          retryResults.hidden = false;
+          renderResultsLegend([], false);
+          updateForestLegend();
+        }
+      }
+
+      retryResults.addEventListener("click", function () {
+        refreshMapFeatures();
+        status.setAttribute("tabindex", "-1");
+        status.focus({ preventScroll: true });
+      });
+      hucFilter.addEventListener("change", selectHuc);
+      forestFilter.addEventListener("change", selectForestOrRegion);
+      clearAreaButton.addEventListener("click", function () {
+        hucFilter.value = "";
+        forestFilter.value = "";
+        selectHuc();
+      });
+      samplingLocations.addEventListener("change", drawMarkerCanvas);
+      document.getElementById("forest-boundaries").addEventListener("change", function (event) {
+        if (event.target.checked) {
+          forestBoundaryLayer.addTo(map);
+          regionBoundaryLayer.addTo(map);
+          if (activeAreaOutline) {
+            activeAreaOutline.addTo(map);
+          }
+        } else {
+          map.removeLayer(forestBoundaryLayer);
+          map.removeLayer(regionBoundaryLayer);
+          if (activeAreaOutline) {
+            map.removeLayer(activeAreaOutline);
+          }
+        }
+      });
+      exportResults.addEventListener("click", exportFilteredResults);
+      function clearSpeciesSelection() {
+        selectedSpecies.clear();
+        speciesList.querySelectorAll("input:checked").forEach(function (checkbox) {
+          checkbox.checked = false;
+        });
+        updateSpeciesSearch();
+      }
+
+      document.getElementById("clear-species").addEventListener("click", function () {
+        clearSpeciesSelection();
+        refreshMapFeatures();
+      });
+      document.getElementById("reset-filters").addEventListener("click", function () {
+        speciesSearch.value = "";
+        clearSpeciesSelection();
+        hucFilter.value = "";
+        forestFilter.value = "";
+        selectHuc();
+      });
+      speciesSearch.addEventListener("input", updateSpeciesSearch);
+
+      function identifySamples(state, latlng) {
+        if (!state.identifyLayerIds.length) {
+          return Promise.resolve([]);
+        }
+        return new Promise(function (resolve, reject) {
+          L.esri.identifyFeatures({ url: state.service.url })
+            .on(map)
+            .at(latlng)
+            .layers("all:" + state.identifyLayerIds.join(","))
+            .tolerance(4)
+            .returnGeometry(true)
+            .run(function (error, featureCollection) {
+              if (error) {
+                reject(error);
+                return;
+              }
+              resolve((featureCollection.features || []).map(function (feature) {
+                return { feature: feature, service: state.service };
+              }));
+            });
+        });
+      }
+
+      function valueText(value) {
+        if (value === undefined || value === null || String(value).trim() === "") {
+          return "";
+        }
+        const text = String(value).trim();
+        return /^(null|none|<null>)$/i.test(text) ? "" : text;
+      }
+
+      function addDetail(details, label, value) {
+        const text = valueText(value);
+        if (!text) {
+          return;
+        }
+        const term = document.createElement("dt");
+        term.textContent = label;
+        const description = document.createElement("dd");
+        description.textContent = text;
+        details.append(term, description);
+      }
+
+      function sampleCoordinates(properties, geometry, clickedAt) {
+        let latitude = Number(properties.Field_Latitude ?? properties.DD_Y);
+        let longitude = Number(properties.Field_Longitude ?? properties.DD_X);
+        if ((!Number.isFinite(latitude) || !Number.isFinite(longitude) || (latitude === 0 && longitude === 0))
+          && geometry && geometry.type === "Point") {
+          longitude = Number(geometry.coordinates[0]);
+          latitude = Number(geometry.coordinates[1]);
+        }
+        if (Number.isFinite(latitude) && Number.isFinite(longitude) && (latitude !== 0 || longitude !== 0)) {
+          return latitude.toFixed(5) + ", " + longitude.toFixed(5);
+        }
+        return clickedAt.lat.toFixed(5) + ", " + clickedAt.lng.toFixed(5) + " (map selection)";
+      }
+
+      function updateSummaryVisibility() {
+        const available = !forestLegend.hidden || !resultsLegend.hidden;
+        summaryDock.hidden = !available;
+        summaryDock.parentElement.classList.toggle("summaries-open", available && !mapSummaries.hidden);
+      }
+
+      function setSummariesOpen(open) {
+        mapSummaries.hidden = !open;
+        summaryDock.classList.toggle("summaries-collapsed", !open);
+        const label = open ? "Hide results summaries" : "Show results summaries";
+        summaryToggle.setAttribute("aria-expanded", String(open));
+        summaryToggle.setAttribute("aria-label", label);
+        summaryToggle.title = label;
+        updateSummaryVisibility();
+      }
+
+      function setFiltersOpen(open) {
+        layerPanel.hidden = !open;
+        mapLayout.classList.toggle("layers-collapsed", !open);
+        layerToggle.setAttribute("aria-expanded", String(open));
+        const label = open ? "Hide filters" : "Show filters";
+        layerToggle.setAttribute("aria-label", label);
+        layerToggle.title = label;
+      }
+
+      function closeSamplePanel() {
+        identifyRequest += 1;
+        selectedPoint = null;
+        samplePanel.hidden = true;
+        mapLayout.classList.remove("sample-open");
+        sampleContent.replaceChildren();
+        sampleAnnouncement.textContent = "";
+      }
+
+      function openSamplePanel(point) {
+        selectedPoint = point;
+        keepSelectionInView = true;
+        if (narrowLayout.matches) {
+          setFiltersOpen(false);
+          if (!summaryDock.hidden) {
+            setSummariesOpen(false);
+          }
+        }
+        samplePanel.hidden = false;
+        samplePanel.scrollTop = 0;
+        mapLayout.classList.add("sample-open");
+        requestAnimationFrame(updateMapLayout);
+      }
+
+      function updateMapLayout() {
+        map.invalidateSize({ animate: false, debounceMoveend: true });
+        if (keepSelectionInView && selectedPoint && !samplePanel.hidden) {
+          const point = map.latLngToContainerPoint(selectedPoint);
+          const size = map.getSize();
+          const margin = 24;
+          const bottomInset = narrowLayout.matches
+            ? size.y - (samplePanel.getBoundingClientRect().top - map.getContainer().getBoundingClientRect().top)
+            : 0;
+          const right = Math.max(margin, size.x - margin);
+          const bottom = Math.max(margin, size.y - bottomInset - margin);
+          const offset = L.point(
+            point.x - Math.max(margin, Math.min(point.x, right)),
+            point.y - Math.max(margin, Math.min(point.y, bottom))
+          );
+          if (offset.x || offset.y) {
+            map.panBy(offset, { animate: false });
+          }
+          keepSelectionInView = false;
+        }
+        scheduleCanvasDraw();
+      }
+
+      function showSampleContent(content) {
+        const pickerFocused = document.activeElement === document.getElementById("sample-picker");
+        const previousHeight = samplePanel.offsetHeight;
+        sampleContent.replaceChildren(content);
+        if (narrowLayout.matches && samplePanel.offsetHeight > previousHeight) {
+          keepSelectionInView = true;
+          requestAnimationFrame(updateMapLayout);
+        }
+        if (pickerFocused) {
+          (document.getElementById("sample-picker") || document.getElementById("sample-panel-title"))
+            .focus({ preventScroll: true });
+        }
+        sampleAnnouncement.textContent = typeof content === "string"
+          ? content
+          : "Sample details updated.";
+      }
+
+      layerToggle.addEventListener("click", function () {
+        const open = layerPanel.hidden;
+        if (open && narrowLayout.matches) {
+          if (!samplePanel.hidden) {
+            closeSamplePanel();
+          }
+          if (!summaryDock.hidden) {
+            setSummariesOpen(false);
+          }
+        }
+        setFiltersOpen(open);
+      });
+      summaryToggle.addEventListener("click", function () {
+        const open = mapSummaries.hidden;
+        if (open && narrowLayout.matches) {
+          setFiltersOpen(false);
+          if (!samplePanel.hidden) {
+            closeSamplePanel();
+          }
+        }
+        setSummariesOpen(open);
+      });
+      mapSummaries.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+          setSummariesOpen(false);
+          summaryToggle.focus();
+        }
+      });
+      document.getElementById("close-sample").addEventListener("click", function () {
+        closeSamplePanel();
+        map.getContainer().focus({ preventScroll: true });
+      });
+      samplePanel.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+          document.getElementById("close-sample").click();
+        }
+      });
+      layerPanel.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && event.target !== speciesSearch) {
+          setFiltersOpen(false);
+          layerToggle.focus();
+        }
+      });
+      narrowLayout.addEventListener("change", function () {
+        setFiltersOpen(!narrowLayout.matches);
+        if (!samplePanel.hidden) {
+          keepSelectionInView = true;
+          requestAnimationFrame(updateMapLayout);
+        }
+      });
+      setFiltersOpen(!narrowLayout.matches);
+      new ResizeObserver(updateMapLayout).observe(map.getContainer());
+
+      function renderSampleDetails(matches, errors, clickedAt, pending) {
+        const content = document.createElement("div");
+        errors.forEach(function (message) {
+          const warning = document.createElement("p");
+          warning.className = "sample-warning";
+          warning.textContent = message;
+          content.appendChild(warning);
+        });
+        if (pending) {
+          const progress = document.createElement("p");
+          progress.textContent = matches.length
+            ? "Checking the other data service…"
+            : "Searching for sample metadata…";
+          content.appendChild(progress);
+        }
+
+        const samples = new Map();
+        matches.forEach(function (match, index) {
+          const properties = match.feature.properties || match.feature.attributes || {};
+          const labId = valueText(properties.ID_Tag);
+          const siteId = valueText(properties.eDNA_ID);
+          const objectId = valueText(properties.OBJECTID);
+          const layerId = match.layerId ?? match.feature.layerId ?? "";
+          const identifier = labId ? "lab:" + labId
+            : siteId ? "site:" + siteId
+            : objectId ? "object:" + layerId + ":" + objectId
+            : "match:" + index;
+          const key = match.service.key + ":" + identifier;
+          let sample = samples.get(key);
+          if (!sample) {
+            sample = { properties: {}, geometry: match.feature.geometry, regions: new Set() };
+            samples.set(key, sample);
+          }
+          sample.regions.add(match.service.regionName);
+          Object.keys(properties).forEach(function (field) {
+            if (sample.properties[field] === undefined || sample.properties[field] === null) {
+              sample.properties[field] = properties[field];
+            }
+          });
+        });
+
+        if (!samples.size) {
+          const message = document.createElement("p");
+          message.textContent = pending
+            ? "Searching both data services…"
+            : errors.length
+            ? "Sample metadata could not be retrieved."
+            : "No sample point found there. Zoom in and click closer to a point.";
+          content.appendChild(message);
+          return content;
+        }
+
+        const baseFields = new Set([
+          "OBJECTID", "HUC8", "COMID", "TOTDASQKM", "FCODE", "FTYPE",
+          "UTM_ZONE", "UTM_X", "UTM_Y", "DD_X", "DD_Y",
+          "FIELD_ZONE", "FIELD_EASTING", "FIELD_NORTHING",
+          "FIELD_LATITUDE", "FIELD_LONGITUDE"
+        ]);
+        const cards = new Map();
+        const picker = document.createElement("select");
+        samples.forEach(function (sample, key) {
+          const properties = sample.properties;
+          const card = document.createElement("section");
+          const siteName = valueText(properties.GNIS_NAME)
+            || valueText(properties.GNIS_NAME_HR)
+            || valueText(properties.Feature_Name);
+          const title = document.createElement("h4");
+          title.textContent = siteName || "Sample " + (valueText(properties.ID_Tag) || valueText(properties.eDNA_ID) || "record");
+          card.appendChild(title);
+
+          const metadataHeading = document.createElement("h4");
+          metadataHeading.textContent = "Sample metadata";
+          card.appendChild(metadataHeading);
+          const details = document.createElement("dl");
+          details.className = "sample-details";
+          addDetail(details, "Sample ID", properties.ID_Tag);
+          const collected = properties.Date_Collected;
+          if (collected !== undefined && collected !== null && collected !== "") {
+            const date = new Date(Number(collected));
+            const formattedDate = Number.isNaN(date.valueOf())
+              ? collected
+              : new Intl.DateTimeFormat(undefined, {
+                year: "numeric",
+                month: "short",
+                day: "numeric",
+                timeZone: "UTC"
+              }).format(date);
+            addDetail(details, "Collected", formattedDate);
+          }
+          addDetail(details, "Agency", properties.Agency);
+          addDetail(details, "Waterbody", siteName);
+          const watershed = valueText(properties.HUC8_Name);
+          addDetail(
+            details,
+            "HUC 8",
+            [valueText(properties.HUC8), watershed].filter(Boolean).join(" · ")
+          );
+          const sampled = valueText(properties.Sampled).toUpperCase();
+          addDetail(details, "Sampling status", sampled === "Y" ? "Sampled" : sampled === "N" ? "Not sampled" : properties.Sampled);
+          addDetail(details, "Coordinates", sampleCoordinates(properties, sample.geometry, clickedAt));
+          addDetail(details, "Public land", properties.PublicLand);
+          addDetail(details, "Elevation (m)", properties.Elev_m);
+          addDetail(details, "Stream slope (%)", properties.eDNA_Slope);
+          card.appendChild(details);
+
+          const results = Object.keys(properties).filter(function (field) {
+            return /^[A-Z][A-Z0-9]{1,5}$/.test(field) && !baseFields.has(field) && valueText(properties[field]);
+          }).map(function (code) {
+            const rawValue = valueText(properties[code]).toUpperCase();
+            const result = rawValue === "Y" ? "Detected"
+              : rawValue === "N" ? "Not Detected"
+                : rawValue === "IP" ? "In Progress" : valueText(properties[code]);
+            return {
+              code: code,
+              name: speciesByCode.has(code) ? speciesByCode.get(code).name : code,
+              result: result
+            };
+          }).sort(function (a, b) {
+            return a.name.localeCompare(b.name);
+          });
+          const resultsHeading = document.createElement("h4");
+          resultsHeading.textContent = "eDNA Results";
+          card.appendChild(resultsHeading);
+          if (results.length) {
+            const list = document.createElement("dl");
+            list.className = "sample-details sample-assays";
+            results.forEach(function (result) {
+              addDetail(list, result.name + " (" + result.code + ")", result.result);
+            });
+            card.appendChild(list);
+          } else {
+            const empty = document.createElement("p");
+            empty.textContent = "No species-result fields are populated for this sample.";
+            card.appendChild(empty);
+          }
+          cards.set(key, card);
+          const option = document.createElement("option");
+          option.value = key;
+          const identifier = valueText(properties.ID_Tag) || valueText(properties.eDNA_ID);
+          option.textContent = [identifier || title.textContent, ...sample.regions].join(" · ");
+          picker.appendChild(option);
+        });
+
+        if (samples.size > 1) {
+          const label = document.createElement("label");
+          label.textContent = "Choose a sample (" + samples.size + ")";
+          picker.id = "sample-picker";
+          label.htmlFor = picker.id;
+          content.append(label, picker);
+          if (cards.has(openSampleKey)) {
+            picker.value = openSampleKey;
+          }
+          const currentCard = document.createElement("div");
+          content.appendChild(currentCard);
+          function showCurrentSample() {
+            openSampleKey = picker.value;
+            currentCard.replaceChildren(cards.get(openSampleKey));
+          }
+          picker.addEventListener("change", showCurrentSample);
+          showCurrentSample();
+        } else {
+          content.appendChild(cards.values().next().value);
+        }
+        return content;
+      }
+
+      function nearestSampleMarker(point) {
+        let nearest = null;
+        let nearestSquared = Infinity;
+        visibleMarkers.forEach(function (marker) {
+          const distanceSquared = (marker.x - point.x) ** 2 + (marker.y - point.y) ** 2;
+          if (distanceSquared <= (marker.radius + 5) ** 2 && distanceSquared < nearestSquared) {
+            nearest = marker;
+            nearestSquared = distanceSquared;
+          }
+        });
+        return nearest;
+      }
+
+      const sampleRecordCache = new Map();
+
+      function loadSampleRecord(record) {
+        const objectId = valueText(recordProperties(record).OBJECTID);
+        if (!/^\d+$/.test(objectId) || !Number.isInteger(record.layerId)) {
+          return Promise.resolve(record);
+        }
+        const key = record.service.key + ":" + record.layerId + ":" + objectId;
+        if (sampleRecordCache.has(key)) {
+          return sampleRecordCache.get(key);
+        }
+
+        const params = new URLSearchParams({
+          f: "json",
+          objectIds: objectId,
+          outFields: "*",
+          returnGeometry: "false"
+        });
+        const request = fetch(record.service.url + "/" + record.layerId + "/query?" + params)
+          .then(function (response) {
+            if (!response.ok) {
+              throw new Error("Sample lookup returned HTTP " + response.status);
+            }
+            return response.json();
+          }).then(function (data) {
+            const fields = data.features?.[0]?.attributes;
+            if (data.error || !fields) {
+              throw new Error("The sampling service did not return this record.");
+            }
+            return {
+              ...record,
+              feature: {
+                geometry: record.feature.geometry,
+                properties: { ...recordProperties(record), ...fields }
+              }
+            };
+          }).catch(function (error) {
+            if (sampleRecordCache.get(key) === request) {
+              sampleRecordCache.delete(key);
+            }
+            throw error;
+          });
+        sampleRecordCache.set(key, request);
+        if (sampleRecordCache.size > 64) {
+          sampleRecordCache.delete(sampleRecordCache.keys().next().value);
+        }
+        return request;
+      }
+
+      const hoverTooltip = L.tooltip({
+        className: "sample-hover",
+        direction: "auto",
+        offset: L.point(7, 0),
+        interactive: true
+      });
+      let hoveredRecord = null;
+      let hoverDelay;
+      let hoverClose;
+
+      function clearSampleHover() {
+        window.clearTimeout(hoverDelay);
+        window.clearTimeout(hoverClose);
+        hoveredRecord = null;
+        hoverTooltip.remove();
+      }
+
+      function scheduleHoverClose() {
+        window.clearTimeout(hoverClose);
+        hoverClose = window.setTimeout(clearSampleHover, 200);
+      }
+
+      function renderSampleHover(record, message) {
+        const properties = recordProperties(record);
+        const content = document.createElement("div");
+        const title = document.createElement("strong");
+        title.textContent = valueText(properties.GNIS_NAME)
+          || valueText(properties.GNIS_NAME_HR)
+          || valueText(properties.Feature_Name)
+          || "Waterbody name unavailable";
+        content.appendChild(title);
+        Array.from(speciesByCode.keys()).sort().forEach(function (code) {
+          const status = speciesStatus(record, code);
+          if (status) {
+            const row = document.createElement("code");
+            row.textContent = code + " = " + status;
+            content.appendChild(row);
+          }
+        });
+        if (message || content.childElementCount === 1) {
+          const note = document.createElement("span");
+          note.textContent = message || "No eDNA results reported.";
+          content.appendChild(note);
+        }
+        return content;
+      }
+
+      function hoverSample(event) {
+        if (map.getZoom() < 10) {
+          return;
+        }
+        if (event.originalEvent?.target?.closest?.(".sample-hover")) {
+          window.clearTimeout(hoverClose);
+          return;
+        }
+        const marker = nearestSampleMarker(event.containerPoint);
+        if (!marker) {
+          if (hoveredRecord && !map.hasLayer(hoverTooltip)) {
+            clearSampleHover();
+          } else if (hoveredRecord) {
+            scheduleHoverClose();
+          }
+          return;
+        }
+        window.clearTimeout(hoverClose);
+        if (hoveredRecord === marker.record) {
+          return;
+        }
+        clearSampleHover();
+        const record = marker.record;
+        hoveredRecord = record;
+        hoverDelay = window.setTimeout(function () {
+          const anchor = map.containerPointToLatLng(L.point(marker.x, marker.y));
+          hoverTooltip.setLatLng(anchor)
+            .setContent(renderSampleHover(record, "Loading eDNA results…"))
+            .addTo(map);
+          const element = hoverTooltip.getElement();
+          L.DomEvent.disableScrollPropagation(element);
+          element.addEventListener("mouseenter", function () {
+            window.clearTimeout(hoverClose);
+          });
+          element.addEventListener("mouseleave", scheduleHoverClose);
+          loadSampleRecord(record).then(function (fullRecord) {
+            if (hoveredRecord === record) {
+              hoverTooltip.setContent(renderSampleHover(fullRecord));
+            }
+          }).catch(function () {
+            if (hoveredRecord === record) {
+              hoverTooltip.setContent(renderSampleHover(record, "Additional results unavailable."));
+            }
+          });
+        }, 220);
+      }
+
+      function inspectSample(event) {
+        clearSampleHover();
+        const nearest = nearestSampleMarker(event.containerPoint);
+        if (!nearest && map.getZoom() < 10) {
+          return;
+        }
+        const requestId = ++identifyRequest;
+        openSampleKey = "";
+        openSamplePanel(event.latlng);
+        if (event.originalEvent?.type === "keydown") {
+          document.getElementById("sample-panel-title").focus({ preventScroll: true });
+        }
+        if (nearest) {
+          showSampleContent(renderSampleDetails(nearest.records, [], event.latlng, true));
+          Promise.allSettled(nearest.records.map(loadSampleRecord)).then(function (results) {
+            if (requestId !== identifyRequest) {
+              return;
+            }
+            const errors = results.some(function (result) {
+              return result.status === "rejected";
+            }) ? ["Additional assay details could not be retrieved for one or more samples."] : [];
+            const matches = results.map(function (result, index) {
+              return result.status === "fulfilled" ? result.value : nearest.records[index];
+            });
+            showSampleContent(renderSampleDetails(matches, errors, event.latlng, false));
+          });
+          return;
+        }
+        showSampleContent("Looking up sample metadata in both data services…");
+        let pending = serviceStates.length;
+        const errors = [];
+        const matches = [];
+        function updateDetails() {
+          if (requestId === identifyRequest) {
+            showSampleContent(renderSampleDetails(matches, errors, event.latlng, pending > 0));
+          }
+        }
+        if (!pending) {
+          showSampleContent("The eDNAtlas services are still loading. Try again in a moment.");
+          return;
+        }
+        serviceStates.forEach(function (state) {
+          identifySamples(state, event.latlng).then(function (features) {
+            matches.push.apply(matches, features);
+          }).catch(function (error) {
+            console.error("Unable to identify eDNAtlas sample:", error);
+            errors.push("One data service could not be searched.");
+          }).then(function () {
+            pending -= 1;
+            updateDetails();
+          });
+        });
+      }
+      map.on("click", inspectSample);
+      map.on("mousemove", hoverSample);
+      map.on("mouseout", scheduleHoverClose);
+      map.on("movestart zoomstart", clearSampleHover);
+      map.getContainer().addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+          clearSampleHover();
+        }
+        if (event.target === map.getContainer() && event.key === "Enter") {
+          event.preventDefault();
+          inspectSample({
+            containerPoint: map.getSize().divideBy(2),
+            latlng: map.getCenter(),
+            originalEvent: event
+          });
+        }
+      });
+
+      map.on("moveend resize", scheduleCanvasDraw);
+      map.on("zoomanim", animateMarkerCanvas);
+      map.on("zoomend", function () {
+        markerCanvas.style.transform = "";
+        scheduleCanvasDraw();
+      });
+      Promise.allSettled(services.map(loadService)).then(function (results) {
+        const failures = results
+          .filter(function (result) {
+            return result.status === "rejected";
+          })
+          .map(function (result) {
+            return result.reason.message;
+          });
+
+        results.forEach(function (result) {
+          if (result.status === "fulfilled") {
+            if (result.value && result.value.service) {
+              serviceStates.push(result.value);
+            }
+          }
+        });
+        const linkedSpecies = new URLSearchParams(window.location.search).get("species");
+        if (speciesByCode.has(linkedSpecies)) {
+          selectedSpecies.add(linkedSpecies);
+        }
+        renderSpeciesList();
+
+        if (failures.length) {
+          console.error("Unable to load eDNAtlas data services:", failures);
+          status.dataset.state = "error";
+          status.textContent = "Some eDNAtlas data layers could not be loaded: " + failures.join("; ");
+        }
+
+        if (serviceStates.length) {
+          refreshMapFeatures();
+        }
+      });
+
+      Promise.allSettled([
+        loadForestOptions(),
+        loadRegionOptions(),
+        loadHuc4Names()
+      ]).then(function (results) {
+        const failures = results
+          .filter(function (result) {
+            return result.status === "rejected";
+          })
+          .map(function (result) {
+            return result.reason.message;
+          });
+        if (failures.length) {
+          console.error("Unable to load watershed or forest filter data:", failures);
+          forestStatus.hidden = false;
+          forestStatus.dataset.state = "error";
+          forestStatus.textContent = "Some watershed or forest filters could not be loaded: " + failures.join("; ");
+        }
+      });
+    </script>
+  </body>
+</html>

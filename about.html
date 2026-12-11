@@ -13,7 +13,7 @@
   </head>
   <body class="content-page">
     <a class="skip-link" href="#main">Skip to content</a>
-    <header class="page-hero">
+    <header class="site-header">
       <div class="agency-brand" aria-label="USDA Forest Service and National Genomics Center">
         <div class="agency-identity-group" aria-label="USDA Forest Service">
           <a class="agency-logo-link" href="https://www.usda.gov/" aria-label="USDA">
@@ -39,12 +39,13 @@
         </div>
       </div>
       <nav class="site-nav" aria-label="Main navigation">
-        <a href="index.html">Map</a>
+        <a href="index.html">Home</a>
+        <a href="explore.html">Explore Data</a>
+        <a href="species-highlights.html">Species</a>
+        <a href="project-highlights.html">Projects</a>
+        <a href="resources.html">Resources</a>
         <a href="about.html" aria-current="page">About</a>
-        <a href="project-highlights.html">Project highlights</a>
-        <a href="species-highlights.html">Species highlights</a>
         <a href="contact.html">Contact</a>
-        <a href="citations.html">Citations &amp; references</a>
       </nav>
       <p class="page-eyebrow">Aquatic environmental DNA · United States</p>
       <h1>About the Aquatic eDNAtlas</h1>
@@ -56,140 +57,163 @@
     </header>
 
     <main id="main" class="page-main">
-      <section class="page-section" aria-labelledby="purpose-title">
-        <h2 id="purpose-title">Why the eDNAtlas was created</h2>
-        <p>
-          Effective conservation depends on knowing where aquatic species occur.
-          The USDA Forest Service Aquatic eDNAtlas brings together standardized
-          environmental DNA (eDNA) samples collected by the Forest Service and
-          partner organizations, with laboratory results linked to precise
-          locations. Its goal is to make occurrence information easier to
-          share and use for research, conservation, and natural-resource
-          management.
-        </p>
-        <p>
-          The project began in 2015 and is developed with the
-          <a href="https://research.fs.usda.gov/rmrs/projects/ednatlas">
-            National Genomics Center for Wildlife and Fish Conservation (NGC)
-          </a>
-          and the Boise Spatial Streams Group. NGC supports partners with
-          species-specific assay development, sampling designs, standardized
-          field protocols, and laboratory analysis. The database grows as
-          partners contribute new samples and agree to share results.
-        </p>
-      </section>
-
-      <section class="page-section" aria-labelledby="method-title">
-        <h2 id="method-title">From a water sample to a mapped result</h2>
-        <div class="content-grid">
-          <article class="content-card">
-            <h3>Plan and collect</h3>
-            <p>
-              The eDNAtlas includes a systematically spaced grid of potential
-              stream and river sampling sites, plus locations collected
-              off-grid in places such as small streams, lakes, wetlands, and
-              springs. Field samples are collected using protocols designed to
-              support reliable, comparable results.
-            </p>
-          </article>
-          <article class="content-card">
-            <h3>Analyze and locate</h3>
-            <p>
-              Water can contain DNA shed by aquatic organisms. Laboratory
-              assays test for selected species, and sample identifiers connect
-              results to mapped locations. The data distinguish detections
-              (<code>Y</code>), non-detections (<code>N</code>), and analyses
-              still in progress (<code>IP</code>).
-            </p>
-          </article>
-        </div>
-      </section>
-
-      <section class="page-section" aria-labelledby="updated-title">
-        <h2 id="updated-title">What this map adds</h2>
-        <p>
-          This site combines the public 2024 Western and East/Great Plains
-          result services in one interactive view. It adds searchable species
-          layers, HUC8 and Forest Service area filters, sample details, and
-          area-specific summaries and exports. When an area is selected,
-          outside-area locations and selected species results remain visible
-          for context, while the area summaries count only samples within the
-          boundary.
-        </p>
-        <p class="source-note">
-          This is an independent interface to Forest Service services, not a
-          new eDNAtlas data release or an official Forest Service map. Source
-          records are maintained by the data providers and include only results
-          that contributors have agreed to share.
-        </p>
-      </section>
-
-      <section class="page-section" aria-labelledby="interpret-title">
-        <h2 id="interpret-title">How to interpret eDNA results</h2>
-        <p>
-          An eDNA detection indicates that the target DNA was found in the
-          analyzed sample; it does not by itself estimate population size,
-          prove that a live individual was present at the exact sampling point,
-          or describe habitat condition. A non-detection is not proof that a
-          species is absent. Results should be interpreted with the sampling
-          design, assay, field conditions, and other available evidence in
-          mind.
-        </p>
-      </section>
-
-      <section class="page-section" aria-labelledby="sources-title">
-        <h2 id="sources-title">Sources and further reading</h2>
-        <ul class="source-list">
-          <li>
-            USDA Forest Service,
+      <nav class="page-jump" aria-label="On this page">
+        <a href="#purpose-title">Purpose</a>
+        <a href="#method-title">Sampling methods</a>
+        <a href="#updated-title">What the map includes</a>
+        <a href="#interpret-title">Interpreting results</a>
+        <a href="#sources-title">Sources</a>
+        <a href="contact.html">Contact the team</a>
+      </nav>
+      <div class="content-reading">
+        <section class="page-section" aria-labelledby="purpose-title">
+          <h2 id="purpose-title">Why the eDNAtlas was created</h2>
+          <p>
+            Effective conservation depends on knowing where aquatic species occur.
+            The USDA Forest Service Aquatic eDNAtlas brings together standardized
+            environmental DNA (eDNA) samples collected by the Forest Service and
+            partner organizations, with laboratory results linked to precise
+            locations. Its goal is to make occurrence information easier to
+            share and use for research, conservation, and natural-resource
+            management.
+          </p>
+          <p>
+            The project began in 2015 and is developed with the
             <a href="https://research.fs.usda.gov/rmrs/projects/ednatlas">
-              Aquatic eDNAtlas project overview, methods, maps, and FAQs
-            </a>.
-          </li>
-          <li>
-            Young et al. (2018),
-            <a href="https://doi.org/10.2737/RDS-2018-0010">
-              Species occurrence data from the aquatic eDNAtlas database
-            </a>, Forest Service Research Data Archive.
-          </li>
-          <li>
-            Carim et al. (2016),
-            <a href="https://doi.org/10.2737/RMRS-GTR-355">
-              A protocol for collecting environmental DNA samples from streams
-            </a>, Rocky Mountain Research Station.
-          </li>
-          <li>
-            <a href="https://research.fs.usda.gov/about/people/thomas.franklin">
-              Thomas W. Franklin, eDNA Program Leader
-            </a>, USDA Forest Service.
-          </li>
-        </ul>
-      </section>
+              National Genomics Center for Wildlife and Fish Conservation (NGC)
+            </a>
+            and the Boise Spatial Streams Group. NGC supports partners with
+            species-specific assay development, sampling designs, standardized
+            field protocols, and laboratory analysis. The database grows as
+            partners contribute new samples and agree to share results.
+          </p>
+        </section>
 
-      <section class="page-section" aria-labelledby="funding-title">
-        <h2 id="funding-title">Funding support</h2>
-        <div class="content-card funding-placeholder">
-          <p>add text here</p>
+        <section class="page-section" aria-labelledby="method-title">
+          <h2 id="method-title">From a water sample to a mapped result</h2>
+          <div class="content-grid">
+            <article class="content-card">
+              <h3>Plan and collect</h3>
+              <p>
+                The eDNAtlas includes a systematically spaced grid of potential
+                stream and river sampling sites, plus locations collected
+                off-grid in places such as small streams, lakes, wetlands, and
+                springs. Field samples are collected using protocols designed to
+                support reliable, comparable results.
+              </p>
+            </article>
+            <article class="content-card">
+              <h3>Analyze and locate</h3>
+              <p>
+                Water can contain DNA shed by aquatic organisms. Laboratory
+                assays test for selected species, and sample identifiers connect
+                results to mapped locations. The data distinguish detections
+                (<code>Y</code>), non-detections (<code>N</code>), and analyses
+                still in progress (<code>IP</code>).
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <section class="page-section" aria-labelledby="updated-title">
+          <h2 id="updated-title">What this map adds</h2>
+          <p>
+            This site combines the public 2024 Western and East/Great Plains
+            result services in one interactive view. It adds searchable species
+            layers, HUC8 and Forest Service area filters, sample details, and
+            area-specific summaries and exports. When an area is selected,
+            outside-area locations and selected species results remain visible
+            for context, while the area summaries count only samples within the
+            boundary.
+          </p>
+          <p class="source-note">
+            This is an independent interface to Forest Service services, not a
+            new eDNAtlas data release or an official Forest Service map. Source
+            records are maintained by the data providers and include only results
+            that contributors have agreed to share.
+          </p>
+        </section>
+
+        <section class="page-section" aria-labelledby="interpret-title">
+          <h2 id="interpret-title">How to interpret eDNA results</h2>
+          <p>
+            An eDNA detection indicates that the target DNA was found in the
+            analyzed sample; it does not by itself estimate population size,
+            prove that a live individual was present at the exact sampling point,
+            or describe habitat condition. A non-detection is not proof that a
+            species is absent. Results should be interpreted with the sampling
+            design, assay, field conditions, and other available evidence in
+            mind.
+          </p>
+        </section>
+
+        <section class="page-section" aria-labelledby="sources-title">
+          <h2 id="sources-title">Sources and further reading</h2>
+          <ul class="source-list">
+            <li>
+              USDA Forest Service,
+              <a href="https://research.fs.usda.gov/rmrs/projects/ednatlas">
+                Aquatic eDNAtlas project overview, methods, maps, and FAQs
+              </a>.
+            </li>
+            <li>
+              Young et al. (2018),
+              <a href="https://doi.org/10.2737/RDS-2018-0010">
+                Species occurrence data from the aquatic eDNAtlas database
+              </a>, Forest Service Research Data Archive.
+            </li>
+            <li>
+              Carim et al. (2016),
+              <a href="https://doi.org/10.2737/RMRS-GTR-355">
+                A protocol for collecting environmental DNA samples from streams
+              </a>, Rocky Mountain Research Station.
+            </li>
+            <li>
+              <a href="https://research.fs.usda.gov/about/people/thomas.franklin">
+                Thomas W. Franklin, eDNA Program Leader
+              </a>, USDA Forest Service.
+            </li>
+          </ul>
+        </section>
+
+        <!-- Funding details are retained as an editorial placeholder. -->
+        <template id="funding-support-template">
+          <section class="page-section" aria-labelledby="funding-title">
+            <h2 id="funding-title">Funding support</h2>
+            <div class="content-card funding-placeholder">
+              <p>add text here</p>
+            </div>
+          </section>
+        </template>
+        <div class="section-actions">
+          <a class="page-action" href="explore.html">Explore Data</a>
+          <a href="resources.html">Data sources and downloads</a>
         </div>
-      </section>
-
-      <footer class="site-footer">
+      </div>
+    </main>
+    <footer class="site-footer">
+      <nav class="site-footer-nav" aria-label="Footer navigation">
+        <a href="citations.html">Citations and references</a>
+        <a href="project-highlights.html">Project highlights</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+      <p>
         Data are retrieved from the linked Forest Service services and may
         change as those services are updated. See the
         <a href="contact.html">Contact page</a> for project contact details.
-        <div class="agency-brand agency-brand-footer" aria-label="USDA Forest Service and National Genomics Center">
-          <a class="agency-logo-link" href="https://www.usda.gov/" aria-label="USDA">
-            <img src="assets/images/branding/usda-logo.svg" alt="USDA">
-          </a>
-          <a class="agency-logo-link forest-service-logo" href="https://www.fs.usda.gov/" aria-label="U.S. Forest Service">
-            <img src="assets/images/branding/forest-service-logo.svg" alt="U.S. Forest Service">
-          </a>
-          <a class="agency-logo-link ngc-logo-link" href="https://research.fs.usda.gov/rmrs/projects/ednatlas" aria-label="National Genomics Center for Wildlife and Fish Conservation">
-            <img src="assets/images/branding/ngc-logo.png" alt="National Genomics Center for Wildlife and Fish Conservation">
-          </a>
-          <span class="ngc-name">National Genomics Center for Wildlife and Fish Conservation</span>
-        </div>
-      </footer>
-    </main>
+      </p>
+      <div class="agency-brand agency-brand-footer" aria-label="USDA Forest Service and National Genomics Center">
+        <a class="agency-logo-link" href="https://www.usda.gov/" aria-label="USDA">
+          <img src="assets/images/branding/usda-logo.svg" alt="USDA">
+        </a>
+        <a class="agency-logo-link forest-service-logo" href="https://www.fs.usda.gov/" aria-label="U.S. Forest Service">
+          <img src="assets/images/branding/forest-service-logo.svg" alt="U.S. Forest Service">
+        </a>
+        <a class="agency-logo-link ngc-logo-link" href="https://research.fs.usda.gov/rmrs/projects/ednatlas" aria-label="National Genomics Center for Wildlife and Fish Conservation">
+          <img src="assets/images/branding/ngc-logo.png" alt="National Genomics Center for Wildlife and Fish Conservation">
+        </a>
+        <span class="ngc-name">National Genomics Center for Wildlife and Fish Conservation</span>
+      </div>
+    </footer>
   </body>
 </html>

@@ -827,7 +827,7 @@
 
     <main id="main">
         <div class="map-toolbar">
-          <button id="map-help" class="panel-button" type="button" aria-haspopup="dialog">Map help</button>
+          <button id="map-help" class="panel-button" type="button" aria-haspopup="dialog">Map Help</button>
           <button id="map-disclaimer" class="panel-button" type="button" aria-haspopup="dialog">Data Disclaimer</button>
           <div class="dataset-snapshot" id="dataset-totals-strip" role="group" aria-label="Dataset totals">
             <dl class="dataset-values">
@@ -1080,6 +1080,7 @@
       };
       const map = L.map("map-view").fitBounds([[24, -126], [50, -66]]);
       const mapLayout = document.getElementById("map-layout");
+      const samplingLocations = document.getElementById("sampling-locations");
       const layerToggle = document.getElementById("layer-toggle");
       const summaryDock = document.getElementById("summary-dock");
       const summaryToggle = document.getElementById("summary-toggle");
@@ -1242,6 +1243,17 @@
         };
       }
 
+      function formatSpeciesName(name) {
+        // These proper names occur within common names in the public map services.
+        return name.toLowerCase()
+          .replace(/\b(?:snake river|new zealand|rio grande|rocky mountain|north american|dolly varden|coeur d['’]alene|california|oregon|idaho|mexican|pacific|olympic|yellowstone|lahontan|arctic)\b/g, function (properName) {
+            return properName.replace(/(^|[ '’])([a-z])/g, function (_, prefix, letter) {
+              return prefix + letter.toUpperCase();
+            }).replace(/D(['’])Alene/, "d$1Alene");
+          })
+          .replace(/^./, function (first) { return first.toUpperCase(); });
+      }
+
       function getSpecies(layer, parent) {
         const candidates = [parent && parent.name, layer.name].filter(Boolean);
         let code = null;
@@ -1277,7 +1289,7 @@
             name = prefixMatch[1].trim();
           }
         }
-        return { code: code, name: name };
+        return { code: code, name: name === code ? code : formatSpeciesName(name) };
       }
 
       function speciesTaxon(record) {
@@ -2358,6 +2370,9 @@
           const knownResults = results.filter(function (result) {
             return result.value;
           });
+          if (!samplingLocations.checked && !knownResults.length) {
+            return;
+          }
           const multiSpecies = knownResults.length > 1;
           const radius = knownResults.length
             ? map.getZoom() < 5
@@ -2376,7 +2391,7 @@
           });
         }
 
-        baseFeatures.forEach(function (record) {
+        (samplingLocations.checked ? baseFeatures : []).forEach(function (record) {
           const key = recordSampleKey(record);
           if (addedSamples.has(key)) {
             return;
@@ -2581,7 +2596,6 @@
         const areaSpecies = areaFiltered
           ? Array.from(speciesByCode.values())
           : selected;
-        const samplingLocations = document.getElementById("sampling-locations").checked;
         const baseRequests = [];
         const resultRequests = [];
         retryResults.hidden = true;
@@ -2616,7 +2630,7 @@
                       partialBaseFeatures.push(record);
                     }
                   });
-                  baseFeatures = samplingLocations ? partialBaseFeatures : [];
+                  baseFeatures = partialBaseFeatures;
                   status.textContent = "Loading sample locations… "
                     + partialBaseFeatures.length.toLocaleString()
                     + " loaded so far.";
@@ -2688,7 +2702,7 @@
           if (allBaseFeatures === null) {
             allBaseFeatures = partialBaseFeatures.slice();
           }
-          baseFeatures = samplingLocations ? allBaseFeatures : [];
+          baseFeatures = allBaseFeatures;
           const mergedResults = new Map();
           resultPages.flat().forEach(function (record) {
             const key = recordSampleKey(record);
@@ -2743,7 +2757,7 @@
         forestFilter.value = "";
         selectHuc();
       });
-      document.getElementById("sampling-locations").addEventListener("change", refreshMapFeatures);
+      samplingLocations.addEventListener("change", drawMarkerCanvas);
       document.getElementById("forest-boundaries").addEventListener("change", function (event) {
         if (event.target.checked) {
           forestBoundaryLayer.addTo(map);

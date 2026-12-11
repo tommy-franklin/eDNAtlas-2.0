@@ -1,22 +1,28 @@
-# Aquatic eDNAtlas Explore Data
+# Aquatic eDNAtlas partner preview
 
-This standalone version serves Explore Data at `index.html`. It includes the
-map, filters, sample details, disclaimer, and CSV export. The agency branding
-and public data sources are retained. The header shows disabled buttons for the other eDNAtlas pages.
-Filters and layers open by default. The December 2026 dataset snapshot appears directly in the toolbar
-on desktop and mobile. Official agency and data source links are available in the map help
-and disclaimer.
+This temporary, map-only version opens at `index.html`. It includes the map,
+filters, sample details, and CSV export. The other page buttons are disabled.
 
-The standalone branch is based on the production baseline. Its scientific map and sample counting logic match the full redesign in
-draft pull request #12. This branch can be
-reviewed independently of that pull request.
+Filters and layers open by default. The toolbar shows four totals: eDNA samples,
+species analyses, species, and National Forests & Grasslands. On a first visit,
+the Partner preview Data Disclaimer opens automatically. Choose **Continue to
+Map** to dismiss it. The **Data Disclaimer** button opens it again.
 
 ## Local preview
 
 Run `python3 -m http.server 8766 --bind 127.0.0.1` from this checkout and open
-[the standalone preview](http://127.0.0.1:8766/). An internet connection is
-needed for the public Forest Service and USGS data and map tiles. Press Ctrl+C
-to stop the preview.
+[the local preview](http://127.0.0.1:8766/). An internet connection is needed for
+the public Forest Service and USGS data and map tiles. Press Ctrl+C to stop the
+preview.
 
-The Pages workflow targets `main` on pushes. Publish only after an explicit
-decision about which version and where to publish it.
+## Publish or restore the public site
+
+1. Open [Deploy GitHub Pages](https://github.com/tommy-franklin/eDNAtlas-2.0/actions/workflows/pages.yml)
+   and select **Run workflow**.
+2. Choose `codex/temporary-explore-only` to publish the partner preview. Choose
+   `codex/live-site-backup-2026-12-10` to restore the previous public site.
+3. Select **Run workflow** again. After the green check appears, open the public
+   site in a private browser window and verify the expected version loads.
+
+A push to `main` also triggers a Pages deployment. The full redesign is tracked
+separately in [draft PR #12](https://github.com/tommy-franklin/eDNAtlas-2.0/pull/12).

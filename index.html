@@ -2977,7 +2977,7 @@
           requestAnimationFrame(updateMapLayout);
         }
       });
-      setFiltersOpen(true);
+      setFiltersOpen(!narrowLayout.matches);
       new ResizeObserver(updateMapLayout).observe(map.getContainer());
 
       function renderSampleDetails(matches, errors, clickedAt, pending) {
